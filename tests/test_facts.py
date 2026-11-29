@@ -285,3 +285,11 @@ async def test_radar_status_when_there_is_none_to_read() -> None:
         assert nothing["radars"] == [] and "not all on" in nothing["note"]
     unknown = await Facts(Radar([])).radar_status(15.78, 37.92)
     assert [r["on"] for r in unknown["radars"]] == [None, None, None]
+
+
+def test_answer_rules_travel_with_the_facts() -> None:
+    from dpc_radar.facts import ANSWER_RULES
+
+    for rule in ("must come from a result", "It\n  is not zero", "Nothing here is an alert"):
+        assert rule in ANSWER_RULES
+    assert "CC BY-SA 4.0" in ANSWER_RULES

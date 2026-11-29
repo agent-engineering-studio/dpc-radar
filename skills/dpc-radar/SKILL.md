@@ -19,7 +19,7 @@ everything as plain text: https://agentengineering.it/dpc-radar/llms-full.txt
 ```bash
 pip install dpc-radar                      # the client, grids, quality, climatology
 pip install "dpc-radar[storms,nowcast,bulletins]"  # + storms, the next two hours, the alert
-pip install "dpc-radar[mcp]"               # + the MCP server:  dpc-radar mcp
+pip install "dpc-radar[facts]"             # + every method of Facts, for an assistant
 pip install "dpc-radar[report]"            # + event reports:   dpc-radar report
 ```
 
@@ -143,13 +143,18 @@ asyncio.run(main())
 
 ## Without writing code
 
-If the user only needs answers (not code), the MCP server may already be
-connected: tools `latest`, `rain_at`, `area_summary`, `storm_now`,
-`rain_ahead`, `official_alert`, `rarity` and `radar_status` from `dpc-radar mcp` (extra
-`mcp`). Prefer them to downloading frames by hand. To add it to Claude Code:
+If the user only needs answers, use `dpc_radar.facts.Facts`: `latest`,
+`rain_at`, `area_summary`, `storm_now`, `rain_ahead`, `official_alert`,
+`rarity` and `radar_status` answer with dicts that name their frame (extra
+`facts`). Prefer them to downloading frames by hand, and follow
+`dpc_radar.facts.ANSWER_RULES` when wording the answer:
 
-```bash
-claude mcp add dpc-radar -- uvx --from "dpc-radar[mcp]" dpc-radar mcp
+```python
+from dpc_radar import RadarClient
+from dpc_radar.facts import Facts
+
+async with RadarClient() as radar:
+    print(await Facts(radar).rain_at(15.55, 38.19, hours=3))
 ```
 
 ## When reporting results

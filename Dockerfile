@@ -1,4 +1,4 @@
-# dpc-radar with every extra: the library, the command line, the MCP server and
+# dpc-radar with every extra: the library, the command line and
 # the API the demo asks (demo/api.py). The page of the demo is another image,
 # built from demo/web.
 #
@@ -33,7 +33,7 @@ COPY src src
 RUN uv sync --locked --no-dev --all-extras --group demo --no-editable
 
 # Fail the build, not the first run, if a system library is missing.
-RUN python -c "import rasterio, scipy, shapely, mcp, starlette, uvicorn, dpc_radar"
+RUN python -c "import rasterio, scipy, shapely, starlette, uvicorn, dpc_radar"
 
 COPY demo demo
 COPY scripts scripts

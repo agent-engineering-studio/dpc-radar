@@ -5,8 +5,8 @@ with a number, whether it has one or not. :class:`Facts` gives it the number:
 every answer is a plain dictionary, ready for JSON, that names the product and
 the time of the frame it was computed from, how the value was read and how far
 the radar can be trusted there. The model words the answer; it does not compute
-it. This is what the MCP server (:mod:`dpc_radar.mcp_server`) serves, and it
-can be used as it is from Python::
+it. An assistant or a tool server built on these methods should give the model
+:data:`ANSWER_RULES` with them. From Python::
 
     async with RadarClient() as radar:
         facts = Facts(radar)
@@ -62,6 +62,41 @@ from dpc_radar.status import STATUS_CAVEAT, NetworkStatus
 from dpc_radar.storms import _pixel_km2, storms
 
 #: The product that answers "the rain of the last N hours". There is no CUM1.
+
+#: The rules for whoever words an answer from :class:`Facts`: an assistant, or
+#: a tool server that exposes these methods. Give them to the model with the
+#: facts; they are what keeps a number honest once it leaves the library.
+ANSWER_RULES = """\
+Rain over Italy from the open radar data of the Italian Civil Protection (DPC).
+
+Rules for whoever answers with these facts:
+
+- Every number you give must come from a result. Do not estimate, round
+  further, add up or extrapolate numbers yourself.
+- Say which product and which frame time (UTC) a number comes from: each
+  result has them under "frame".
+- null means not measured there (no data, or masked by the quality check). It
+  is not zero: never say it did not rain because a value is null.
+- rain_at reads the median of the 3x3 pixels around the point, about 3 km: it
+  is the rain around a place, not at a house number. A maximum in
+  area_summary is one pixel.
+- "reliability" says how far the radar can be trusted at that place (beam
+  blocked by mountains, far from every radar). If "reliable" is false, say so.
+- rain_ahead is a forecast by extrapolation, good for the next hour or two:
+  present it as a forecast, never as a measurement, and quote its limits.
+- rarity compares with the radar's own history (2018-2025), capped at 50
+  years: "at_least" true means "50 years or more", not a number.
+- radar_status is what the DPC viewer reports, from an undocumented file: use
+  it to explain why a place may have no data, never to say the data are good.
+  "on" null and "known" false mean not known.
+- Nothing here is an alert. The official alert is the DPC criticality
+  bulletin (official_alert) and the messages of the regional civil
+  protection. For danger to people, point to them and to 112.
+- Times are UTC unless a field says otherwise; bulletins are in Italian time.
+
+Data: Dipartimento della Protezione Civile, CC BY-SA 4.0.
+"""
+
 HOURS: Final = {1: "SRT1", 3: "CUM3", 6: "CUM6", 12: "CUM12", 24: "CUM24"}
 #: The thresholds (mm) of :meth:`Facts.area_summary`.
 THRESHOLDS: Final = (1, 5, 10, 20, 50, 100)
@@ -529,6 +564,7 @@ def _product(hours: int) -> str:
 
 
 __all__ = [
+    "ANSWER_RULES",
     "HOURS",
     "MAX_STORMS",
     "STORM_MM_H",

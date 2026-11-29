@@ -269,7 +269,7 @@ proposing cases, which a person then confirms on the numbers.
 
 ## How faithfully a text quotes the facts
 
-The tools of the MCP server answer with facts; a model turns them into words.
+`dpc_radar.facts.Facts` answers with facts; a model turns them into words.
 [`faithful.py`](faithful.py) measures what it does with the numbers. The set,
 [`faithful.json`](faithful.json), holds five questions on the night of Melito
 (the rain at a point over one and three hours, over a box, how rare it is, the

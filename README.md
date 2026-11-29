@@ -366,8 +366,8 @@ the mosaic since 2010, live, and asks for a free account.
 
 ## Run it on your machine
 
-Everything in one go: the library with every extra, the command line, the MCP
-server and a demo: a live map of the rain, ready for the site of a public body.
+Everything in one go: the library with every extra, the command line and a
+demo: a live map of the rain, ready for the site of a public body.
 
 **With Docker**, and nothing else to install:
 
@@ -440,7 +440,6 @@ What else you can run:
 | `uv run dpc-radar report --bbox … --day … --out …` | `docker compose run --rm cli report …` | the report of a day over a box |
 | `uv run dpc-radar sites` | `docker compose run --rm cli sites` | which radars the DPC viewer reports as on |
 | `uv run python` | `docker compose run --rm python` | Python, with `dpc_radar` to import |
-| `uv run dpc-radar mcp` | `docker run -i --rm dpc-radar:local dpc-radar mcp` | the MCP server, for an assistant |
 
 Three variables change the defaults: `DPC_RADAR_DAYS` (how many days of
 frames, 2), `DPC_RADAR_PORT` (the port of the demo, 3000) and
@@ -997,22 +996,25 @@ to it, never in its place.
 
 ## Ask an assistant, write a report
 
-**As tools for an assistant.** `dpc-radar mcp` is a server of the
-[Model Context Protocol](https://modelcontextprotocol.io/): eight tools
-(`latest`, `rain_at`, `area_summary`, `storm_now`, `rain_ahead`,
-`official_alert`, `rarity`, `radar_status`) that answer with numbers computed from a frame,
-each with the product and the time it came from.
+**Facts for an assistant.** dpc-radar is a data library and has no server of
+its own. `dpc_radar.facts.Facts` gives an assistant, or a tool server built on
+it, eight methods (`latest`, `rain_at`, `area_summary`, `storm_now`,
+`rain_ahead`, `official_alert`, `rarity`, `radar_status`) that answer with
+numbers computed from a frame, each with the product and the time it came
+from; `dpc_radar.facts.ANSWER_RULES` are the rules to give the model with
+them.
 
-```bash
-claude mcp add dpc-radar -- uvx --from "dpc-radar[mcp]" dpc-radar mcp
-# or, with the image of this repository (docker compose build):
-claude mcp add dpc-radar -- docker run -i --rm dpc-radar:local dpc-radar mcp
+```python
+from dpc_radar import RadarClient
+from dpc_radar.facts import ANSWER_RULES, Facts
+
+async with RadarClient() as radar:
+    print(await Facts(radar).rain_at(15.55, 38.19, hours=3))
 ```
 
 Then "how much has it rained on Messina in the last three hours?" is
 answered from the `CUM3` frame of that moment, checked against the one
 before it; where the radar does not measure, the answer is `null`, not zero.
-The same facts from Python: `dpc_radar.facts.Facts`.
 
 **As a report.** One command writes the report of a day of rain over a box:
 
@@ -1045,7 +1047,7 @@ invented number, not one said of the wrong thing.
 whole documentation as text) and an
 [agent skill](https://agentengineering.it/dpc-radar/skills/dpc-radar/SKILL.md)
 with the traps below as rules. Details:
-[MCP server](https://agentengineering.it/dpc-radar/api/mcp/),
+[facts for assistants](https://agentengineering.it/dpc-radar/api/facts/),
 [event reports](https://agentengineering.it/dpc-radar/api/report/).
 
 ---
@@ -1177,7 +1179,7 @@ cannot tell from light rain.
 | `storms(grid, threshold=)` / `track(grids, threshold=)` | the patches of rain of a frame as `Storm`s (`lon`, `lat`, `area_km2`, `peak`, `mean`, `bbox`) / followed in time as `Track`s: `duration`, `path`, `distance_km`, `speed_kmh`, `heading`, `water_m3` (extra `storms`) |
 | `rare_events(frames, years=10)` / `with_merging(event, archive)` | the rain of hourly frames over the level of its place, as `Event`s, the rarest first: `start`, `time`, `window`, `mm`, `level_mm`, `times_level`, `return_period`, `area_km2` / the same with `radar_mm`, `merging_mm`, `confirmed` (extra `storms`) |
 | `nowcast(frames, minutes=120)` / `rain_ahead(frames, minutes=60)` / `chance(frames, mm=, minutes=60)` / `motion(frames)` | the SRI moved along its motion, as `Forecast`s (`issued`, `lead`, `time`, `unit`, `data`, `.sample(points)`): mm/h every five minutes / the mm of the next minutes / the chance of at least `mm` / speed and heading of the rain, `.at(lon, lat)` (extra `nowcast`) |
-| `Facts(radar)` (`dpc_radar.facts`) | the facts as dicts, each with its frame: `rain_at`, `area_summary`, `storm_now`, `rain_ahead`, `official_alert`, `rarity`, `latest`; the tools of `dpc-radar mcp` (extra `mcp`) |
+| `Facts(radar)` (`dpc_radar.facts`) | the facts as dicts, each with its frame: `rain_at`, `area_summary`, `storm_now`, `rain_ahead`, `official_alert`, `rarity`, `radar_status`, `latest`, and `ANSWER_RULES` for the model (extra `facts`) |
 | `report.build(read, bbox, day)` / `check_text(text, facts)` / `check_claims(text, facts)` | the report of a day over a box: `.facts`, `.text()`, `.save(folder, text=None)` / the numbers of a text that are not in the facts / those the template's sentences say of the wrong fact; `dpc-radar report`, `dpc-radar check` (extra `report`) |
 | `bulletins.latest()` / `bulletins.fetch(name)` | the official criticality bulletin: `Bulletin.zones`, `.alerts()`, `.zone_at(lon, lat)` (extra `bulletins`) |
 | `SRI`, `SRT1`, `CUM3`, `CUM6`, `CUM12`, `CUM24` | the products: `name`, `hours` (`None` for an intensity), `merging`, `description` |
@@ -1192,7 +1194,7 @@ cannot tell from light rain.
 | `DpcRadarError` | an answer the library cannot read, or a bad argument |
 | `dpc-radar archive [FOLDER] --days 2` | the command line: save the CUM3 and SRT1 frames the folder lacks |
 | `dpc-radar init [DIRECTORY] --days 2 [--history]` | the command line: what `init` downloads |
-| `dpc-radar report` / `dpc-radar check` / `dpc-radar mcp` | the report of a day over a box / the numbers of a text against its facts / the MCP server |
+| `dpc-radar report` / `dpc-radar check` | the report of a day over a box / the numbers of a text against its facts |
 | `dpc-radar sites [--time …] [--out FILE]` | the radars and which are reported on, as a table or as GeoJSON |
 
 Full reference: **https://agentengineering.it/dpc-radar/api/client/**
@@ -1215,7 +1217,7 @@ flowchart LR
     B["Benchmark<br/>known cases"] --> P0["Phase 0<br/>reliability map<br/>climatology<br/>storm catalogue"]
     P0 --> P1["Phase 1<br/>frame quality check"]
     P1 --> P2["Phase 2<br/>nowcasting<br/>radar–gauge bias"]
-    P2 --> P3["Phase 3<br/>MCP · llms.txt<br/>event reports"]
+    P2 --> P3["Phase 3<br/>facts · llms.txt<br/>event reports"]
     P0 & P1 & P2 & P3 -.-> L["Whoever uses it<br/>fewer false alarms ·<br/>more events anticipated"]
 ```
 
@@ -1228,7 +1230,7 @@ flowchart LR
 | **Frame quality check** ✅ | rules that tell a real storm from a broken frame or a faulty gauge, and say why | fewer false alarms | [#6](https://github.com/agent-engineering-studio/dpc-radar/issues/6) |
 | **Nowcasting** ✅ | the rain field moved forward along its motion, 0–2 hours, and the chance of rain at every pixel | a trigger on rain that is *coming*; moved, not changed: better than the last frame, poor on peaks | [#7](https://github.com/agent-engineering-studio/dpc-radar/issues/7) |
 | **Radar–gauge bias** ✅ | how far the radar alone is from the «Merging», place by place, and a factor for it | radar-only rain closer to the «Merging» between two frames; the history is still open | [#8](https://github.com/agent-engineering-studio/dpc-radar/issues/8) |
-| **AI for agents** ✅ | an MCP server, `llms.txt` and an agent skill, reports whose every number is checked against the facts | the same facts for any assistant, as data, with the frame each one came from | [#9](https://github.com/agent-engineering-studio/dpc-radar/issues/9) |
+| **AI for agents** ✅ | facts as data with their rules, `llms.txt` and an agent skill, reports whose every number is checked against the facts | the same facts for any assistant, as data, with the frame each one came from | [#9](https://github.com/agent-engineering-studio/dpc-radar/issues/9) |
 
 One rule holds for every AI feature: **the numbers come from the frames**,
 computed by tested code. A language model may read the news and explain the
@@ -1248,7 +1250,7 @@ does not.
 |---|---|---|
 | The library: frames, quality, rarity, storms, nowcast, bulletins | no | none: tested code on the DPC frames |
 | `dpc-radar report` | no | none: the text comes from a template, and every number is checked against `facts.json` |
-| `dpc-radar mcp` | no | none: it gives facts to the assistant *you* connect, whichever it is |
+| `dpc_radar.facts` | no | none: it gives facts to the assistant *you* build, whichever it is |
 | [`benchmarks/vision.py`](https://github.com/agent-engineering-studio/dpc-radar/blob/main/benchmarks/README.md#an-experiment-the-cases-as-pictures) | yes, when you run it with a key | Claude (`claude-opus-5-5`): it looks at the picture of a frame and says what should not be trusted |
 
 Nothing calls a model unless you ask for it and you give it a key:
@@ -1260,8 +1262,7 @@ uv run --env-file .env --group vision python -m benchmarks.vision ask
 
 [`.env.example`](https://github.com/agent-engineering-studio/dpc-radar/blob/main/.env.example)
 lists every variable the project reads. `.env` is never committed. With no
-key, the library, the command line, the MCP server and the demo work as they
-are.
+key, the library, the command line and the demo work as they are.
 
 **What it found.** On the first run (18 November 2026) Claude passed 26 of the
 30 checks of that day, and it boxed four patches where the «Merging» had rain
@@ -1339,9 +1340,8 @@ dpc-radar/
 │   ├── catalogue.py  # the rain over the level of its place, as events
 │   ├── nowcast.py    # the rain of the next two hours (extra [nowcast])
 │   ├── facts.py      # the facts as dicts, each with the frame it came from
-│   ├── mcp_server.py  # the facts as MCP tools: dpc-radar mcp (extra [mcp])
 │   ├── report.py     # the report of a day over a box (extra [report])
-│   ├── cli.py        # the dpc-radar command: mcp, report, check
+│   ├── cli.py        # the dpc-radar command: report, archive, init, sites, check
 │   └── errors.py     # DpcRadarError
 ├── tests/            # offline: synthetic GeoTIFFs and a fake API
 │   └── live/         # the same on the real API: uv run pytest -m live

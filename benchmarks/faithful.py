@@ -1,6 +1,6 @@
 """How faithfully a text quotes the facts: numbers invented, swapped, rounded the wrong way.
 
-The tools of the MCP server answer with facts (:class:`dpc_radar.facts.Facts`);
+:class:`dpc_radar.facts.Facts` answers with facts;
 a model turns them into words. :func:`dpc_radar.report.check_text` refuses a
 number that is not in the facts, :func:`dpc_radar.report.check_claims` one said
 of the wrong fact in the sentences of the report template. A model writes its

@@ -1,7 +1,5 @@
 """The ``dpc-radar`` command.
 
-* ``dpc-radar mcp``: the MCP server, on standard input and output
-  (:mod:`dpc_radar.mcp_server`).
 * ``dpc-radar report --bbox W,S,E,N --day YYYY-MM-DD --out folder``: the
   report of a day of rain over a box (:mod:`dpc_radar.report`). The frames
   come from the API, or from a local archive with ``--archive folder``.
@@ -70,7 +68,6 @@ def _parser() -> argparse.ArgumentParser:
         description="The open radar data of the Italian Civil Protection (DPC).",
     )
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("mcp", help="serve the MCP tools on standard input and output")
 
     report = commands.add_parser("report", help="the report of a day of rain over a box")
     report.add_argument("--bbox", type=_bbox, required=True, metavar="W,S,E,N")
@@ -121,13 +118,6 @@ def _parser() -> argparse.ArgumentParser:
     check.add_argument("text", type=Path)
     check.add_argument("facts", type=Path)
     return parser
-
-
-def _mcp(_: argparse.Namespace) -> int:
-    from dpc_radar.mcp_server import run
-
-    run()
-    return 0
 
 
 async def _build(args: argparse.Namespace) -> list[Path]:
@@ -250,7 +240,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     """Run the command; the exit status (0: done)."""
     args = _parser().parse_args(argv)
     run = {
-        "mcp": _mcp,
         "report": _report,
         "archive": _archive,
         "init": _init,
@@ -260,8 +249,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         return run(args)
     except ImportError as exc:
-        extra = "mcp" if args.command == "mcp" else "report"
-        print(f"{exc}: pip install 'dpc-radar[{extra}]'", file=sys.stderr)
+        print(f"{exc}: pip install 'dpc-radar[report]'", file=sys.stderr)
     except (DpcRadarError, OSError, httpx.HTTPError, ValueError) as exc:
         print(f"dpc-radar: {exc}", file=sys.stderr)
     return 1

@@ -55,7 +55,7 @@ flowchart LR
     B["Benchmark<br/>known cases"] --> P0["Phase 0<br/>reliability map<br/>climatology<br/>storm catalogue"]
     P0 --> P1["Phase 1<br/>frame quality check"]
     P1 --> P2["Phase 2<br/>nowcasting<br/>radar–gauge bias"]
-    P2 --> P3["Phase 3<br/>MCP · llms.txt<br/>event reports"]
+    P2 --> P3["Phase 3<br/>facts · llms.txt<br/>event reports"]
     P0 & P1 & P2 & P3 -.->|"one pin: dpc-radar~=x.y"| L["Limen<br/>measured on its 72 h goal"]
 ```
 
@@ -345,16 +345,16 @@ around such gauges without a factor. Limen does not use `correct` yet.
 
 ## Phase 3 · AI for people and agents
 
-### MCP server, `llms.txt`, event reports · [#9](https://github.com/agent-engineering-studio/dpc-radar/issues/9) · ✅ first version: facts as data, a text that is checked
+### Facts for assistants, `llms.txt`, event reports · [#9](https://github.com/agent-engineering-studio/dpc-radar/issues/9) · ✅ first version: facts as data, a text that is checked
 
-- **MCP server** `dpc-radar mcp`, extra `[mcp]`: `latest`, `rain_at(lon, lat, hours)`,
+- **Facts for assistants** (`dpc_radar.facts`, extra `[facts]`): `latest`, `rain_at(lon, lat, hours)`,
   `area_summary(box, hours)`, `storm_now(box)`, `rain_ahead(lon, lat, minutes)`,
   `official_alert(lon, lat, place)`, `rarity(lon, lat, hours, mm)`. Someone
   asks "how much has it rained on Messina in the last three hours?" and the
   answer is computed from a frame, with its product and time, after the
-  [quality check](api/quality.md). The tools are the methods of
-  `dpc_radar.facts.Facts`: the same dicts from Python.
-  [How it works](api/mcp.md).
+  [quality check](api/quality.md), with `ANSWER_RULES` for the model.
+  The library has no server of its own since 0.7.0: a tool server (Limen's)
+  calls these methods. [How it works](api/facts.md).
 - **`llms.txt`, `llms-full.txt` and an agent skill**, as in
   [egms-client](https://agentengineering.it/egms-client/), built with the
   site: [`llms.txt`](https://agentengineering.it/dpc-radar/llms.txt), the
@@ -381,8 +381,8 @@ around such gauges without a factor. Limen does not use `correct` yet.
 **What is not there.** A measure of how faithfully a model words the tools'
 answers (Limen has one for its briefings; here the server gives the facts
 and the rules, and cannot read the answer). Reports across midnight, or of a
-whole event of several days. A hosted server: `dpc-radar mcp` runs on the
-machine of whoever asks.
+whole event of several days. A server: the library gives the facts, and
+whoever builds the assistant serves them.
 
 **For Limen:** the same facts for its assistant and briefings, which run on a
 local model (faithfulness eval: 16 of 16 briefings with no invented number),
@@ -410,4 +410,4 @@ Limen does not use them yet.
 | a fixed 150 mm rule for bad frames | a score per frame and pixel, with the reason | #6 | fewer false alarms |
 | a trigger on rain already fallen | the rain and the chance of rain of the next two hours: `nowcast`, `chance` (done); a trigger on them in Limen (open) | #7 | more events anticipated, to be measured |
 | a radar-only history that under-estimates | a factor for the radar alone of 2026 (done); the history needs gauges of those years (open) | #8 | radar-only rain closer to the «Merging»; backtests still on biased rain |
-| facts written into prose | facts as data, each with its frame: `Facts`, the MCP tools, `facts.json` of a report (done); their use in Limen's assistant (open) | #9 | — |
+| facts written into prose | facts as data, each with its frame: `Facts` and `ANSWER_RULES`, `facts.json` of a report (done); their use in Limen's assistant (open) | #9 | — |

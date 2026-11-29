@@ -36,12 +36,12 @@ SUMMARY = (
     "rain (SRT1) and rain corrected with the rain gauges (the «Merging»: CUM3 to CUM24). "
     "It downloads frames as grids, reads the rain at a place or over a box, checks a frame "
     "before trusting it, and adds a reliability map, a rain climatology, storms as objects, "
-    "a two-hour nowcast, the official criticality bulletin, an MCP server and event reports."
+    "a two-hour nowcast, the official criticality bulletin, facts for assistants and event reports."
 )
 
 NOTES = """\
 - Install: `pip install dpc-radar` (extras: `history`, `arco`, `bulletins`, `storms`, `nowcast`,
-  `mcp`, `report`). Python 3.12+. No account and no key: the data are open (CC BY-SA 4.0);
+  `facts`, `report`). Python 3.12+. No account and no key: the data are open (CC BY-SA 4.0);
   only `dpc_radar.arco` (the ARCO Data Hub, every frame since 2010) needs a free account.
 - NaN and `None` mean "not measured", never "dry".
 - There is no `CUM1`; `SRI`/`SRT1` and `CUM*` are on two different grids; a frame that is

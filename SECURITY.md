@@ -10,8 +10,7 @@ What the project handles, to judge a report:
 - **No personal data and no accounts.** The library reads open data of the
   Dipartimento della Protezione Civile; the demo keeps nothing on disk and
   has no login.
-- **No key is needed** to use the library, the command line, the MCP server
-  or the demo. `ANTHROPIC_API_KEY` is read only by `benchmarks/vision.py`; it
+- **No key is needed** to use the library, the command line or the demo. `ANTHROPIC_API_KEY` is read only by `benchmarks/vision.py`; it
   lives in `.env` or in the environment, and `.env` is never committed.
 - **The demo answers anyone who reaches it.** Its API (`demo/api.py`) reads
   two numbers, a longitude and a latitude, and asks the DPC for frames. Put a

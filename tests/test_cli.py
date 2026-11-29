@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from dpc_radar import ABSENT, DpcRadarError, cli
+from dpc_radar import ABSENT, cli
 from dpc_radar import report as r
 from dpc_radar.archive import ArchiveReport
 from dpc_radar.local import InitReport
@@ -110,26 +110,6 @@ def test_a_box_is_four_numbers_in_order(box: str, capsys: pytest.CaptureFixture[
     with pytest.raises(SystemExit) as stopped:
         cli.main(["report", "--bbox", box, "--day", "2026-10-10", "--out", "x"])
     assert stopped.value.code == 2 and "a box is W,S,E,N" in capsys.readouterr().err
-
-
-def test_mcp(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
-    pytest.importorskip("mcp")
-    served: list[bool] = []
-    monkeypatch.setattr("dpc_radar.mcp_server.run", lambda: served.append(True))
-    assert cli.main(["mcp"]) == 0 and served == [True]
-
-    def refused() -> None:
-        raise ImportError("No module named 'mcp'")
-
-    monkeypatch.setattr("dpc_radar.mcp_server.run", refused)
-    assert cli.main(["mcp"]) == 1
-    assert "pip install 'dpc-radar[mcp]'" in capsys.readouterr().err
-
-    def broken() -> None:
-        raise DpcRadarError("no")
-
-    monkeypatch.setattr("dpc_radar.mcp_server.run", broken)
-    assert cli.main(["mcp"]) == 1
 
 
 def test_archive(offline: list[date], tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

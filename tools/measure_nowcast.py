@@ -67,15 +67,27 @@ class Score:
         return f"{csi:.2f} ({bias:.2f})"
 
 
-def cases(history: SriHistory, count: int, seed: int, since: int) -> list[int]:
-    """The index of the frame of "now" of each case."""
+def cases(
+    history: SriHistory, count: int, seed: int, since: int, until: int | None = None
+) -> list[int]:
+    """The index of the frame of "now" of each case, years ``since`` to ``until`` both in.
+
+    Fewer than ``count`` when the years run out of moments (after a million draws).
+    """
     minutes = history._minutes
-    start = int(np.searchsorted(minutes, (datetime(since, 1, 1, tzinfo=UTC) - EPOCH).days * 1440))
+
+    def first_of(year: int) -> int:
+        return int(np.searchsorted(minutes, (datetime(year, 1, 1, tzinfo=UTC) - EPOCH).days * 1440))
+
+    start = first_of(since)
+    end = len(minutes) if until is None else min(first_of(until + 1), len(minutes))
     draw = random.Random(seed)
     days: set[int] = set()
     found: list[int] = []
-    while len(found) < count:
-        i = draw.randrange(start + BACK, len(minutes) - AHEAD)
+    for _ in range(1_000_000):
+        if len(found) == count:
+            break
+        i = draw.randrange(start + BACK, end - AHEAD)
         day = int(minutes[i]) // 1440
         if day in days or np.any(np.diff(minutes[i - BACK : i + AHEAD + 1]) != 5):
             continue

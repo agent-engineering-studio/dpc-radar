@@ -168,6 +168,103 @@ chance stayed between 0.2 and 0.55 all night, and it was at its lowest at
 0.4 of 20 mm in two hours, on a map where the usual value is under 0.001, is
 a warning; it is not a forecast of a flood.
 
+### Against IRENE, a learned nowcast
+
+[IRENE](https://huggingface.co/it4lia/irene) (FBK, for the ARCO Data Hub) is
+a learned nowcast: a recurrent convolutional network, trained on the SRI, that
+gives a set of possible futures from the last half hour of frames. The weights
+are public (commit `6a37e54`); they are a pickle, and loading a pickle runs
+code, so the model was served in its own container on this machine and asked
+over HTTP, never loaded here.
+
+```bash
+uv run --extra history --extra nowcast --group irene python -m tools.measure_irene \
+    --history italian-radar-dpc-sri.zarr --since 2020 --until 2020 --batch 2
+```
+
+IRENE was trained on the SRI from 1 January 2021 to 11 December 2025: the 120
+moments above are inside its training, and a model scored on what it was
+trained on scores too well. The fair test is 2020, the first year with a
+frame every five minutes: 120 moments drawn by the same rule and the same
+seed, from 1 July to 31 December 2020. It was trained to 60 minutes, so the
+rows at 120 are outside what it learned. Ten members per moment; "IRENE mean"
+is their mean, "IRENE member" each member scored on its own.
+
+**Intensity, 2020: CSI (bias)**
+
+| mm/h | Minutes ahead | Persistence | Nowcast | IRENE mean | IRENE member |
+|---|---|---|---|---|---|
+| 1 | 30 | 0.41 (1.01) | 0.49 (1.00) | 0.60 (0.98) | 0.53 (0.92) |
+| 1 | 60 | 0.30 (1.04) | 0.36 (1.01) | 0.48 (0.97) | 0.41 (0.88) |
+| 1 | 120 | 0.21 (1.05) | 0.25 (1.00) | 0.35 (0.82) | 0.28 (0.74) |
+| 5 | 30 | 0.21 (1.03) | 0.27 (1.02) | 0.36 (0.76) | 0.29 (0.80) |
+| 5 | 60 | 0.13 (1.03) | 0.17 (1.01) | 0.24 (0.57) | 0.19 (0.70) |
+| 5 | 120 | 0.08 (1.10) | 0.10 (1.05) | 0.11 (0.25) | 0.11 (0.50) |
+| 10 | 30 | 0.11 (1.07) | 0.17 (1.03) | 0.19 (0.48) | 0.16 (0.65) |
+| 10 | 60 | 0.06 (1.06) | 0.08 (1.03) | 0.07 (0.23) | 0.08 (0.50) |
+| 10 | 120 | 0.03 (1.15) | 0.04 (1.07) | 0.01 (0.04) | 0.03 (0.25) |
+
+**The rain of the next hour, 2020: CSI (bias)**
+
+| mm in the hour | Persistence | Nowcast | IRENE mean | IRENE member |
+|---|---|---|---|---|
+| 5 | 0.26 (1.12) | 0.35 (1.09) | 0.43 (0.73) | 0.34 (0.78) |
+| 10 | 0.16 (1.42) | 0.24 (1.21) | 0.25 (0.46) | 0.20 (0.69) |
+| 20 | 0.11 (2.01) | 0.18 (1.40) | 0.16 (0.27) | 0.14 (0.55) |
+
+**10 mm/h, 2020: fractions skill score.** A core two pixels off is a miss for
+CSI and not for whoever lives there: the FSS compares the share of pixels
+over the threshold in squares of 5, 10 and 20 km (1 is perfect).
+
+| Square | Minutes ahead | Persistence | Nowcast | IRENE mean | IRENE member |
+|---|---|---|---|---|---|
+| 5 km | 30 | 0.29 | 0.41 | 0.43 | 0.37 |
+| 5 km | 60 | 0.17 | 0.22 | 0.19 | 0.20 |
+| 5 km | 120 | 0.09 | 0.11 | 0.02 | 0.08 |
+| 20 km | 30 | 0.53 | 0.64 | 0.61 | 0.52 |
+| 20 km | 60 | 0.32 | 0.41 | 0.32 | 0.33 |
+| 20 km | 120 | 0.18 | 0.23 | 0.05 | 0.15 |
+
+**The chance, 2020: Brier skill.** IRENE's chance is the share of its members
+over the threshold.
+
+| mm | Minutes ahead | Pixels that got it | `chance` | IRENE |
+|---|---|---|---|---|
+| 5 | 30 | 0.22 % | +0.30 | +0.40 |
+| 5 | 60 | 0.72 % | +0.35 | +0.45 |
+| 5 | 120 | 1.88 % | +0.36 | +0.46 |
+| 10 | 30 | 0.06 % | +0.24 | +0.31 |
+| 10 | 60 | 0.19 % | +0.17 | +0.27 |
+| 10 | 120 | 0.65 % | +0.22 | +0.33 |
+| 20 | 30 | 0.01 % | +0.15 | +0.20 |
+| 20 | 60 | 0.04 % | +0.10 | +0.20 |
+| 20 | 120 | 0.15 % | +0.05 | +0.15 |
+
+IRENE is better where the rain is widespread: at 1 and 5 mm/h, up to an hour,
+by a wide margin, and its chance is better than `chance` at every threshold
+and every lead, also at 120 minutes. It is not better on heavy rain. At
+10 mm/h and at one hour the CSI is the same, the FSS is lower, and the mean
+of the members forecasts heavy rain on a quarter of the pixels that get it: a
+mean of ten futures smooths the cores away, and even a single member has half
+of them. Past the hour it is outside its training and it shows: 10 mm/h all
+but disappears from the mean. The 120 moments of 2021–2025, inside its
+training, give the same picture with the same margins (at 1 mm/h and one
+hour, CSI 0.46 against 0.34; at 10 mm/h, 0.06 against 0.08, bias 0.16;
+for 10 mm in the hour, Brier skill +0.29 against +0.20): having seen those
+years gives it no visible advantage on them.
+
+It costs more: 18.6 seconds per member on a laptop CPU, three minutes for ten
+members and two hours, against 2.6 seconds for the nowcast.
+
+The night of Melito cannot be set beside the table above. The SRI of the ARCO
+Data Hub, where IRENE reads, is not the SRI the API served for the same
+minutes: over Italy it has about 85 % of the rain, and at Melito that night
+about half (17.5 mm seen in the first two hours, against 38.8). On those ARCO
+frames the forecast for the town in the two hours, nowcast and IRENE mean,
+were 8.9 and 9.8 mm at 23:30, 24.8 and 24.2 at 00:30, 1.6 and 6.9 at 02:30,
+against 17.5, 15.0 and 11.3 seen; the share of IRENE's members giving 20 mm
+went from 0 to 0.5, `chance` from 0 to 0.31.
+
 ### How the numbers in the code were chosen
 
 On 60 other storms of the same history (another seed), not on the 120 above.
@@ -188,8 +285,10 @@ On 60 other storms of the same history (another seed), not on the 120 above.
 - **An ensemble.** `chance` is a neighbourhood, not a set of possible
   futures: it says nothing about two places together (a whole catchment),
   only about each pixel.
-- **A learned nowcast.** It needs years of frames and a GPU, and a measure
-  like this one to beat first.
+- **A learned nowcast.** IRENE, measured above, is better on widespread rain
+  and on the chance, not on heavy rain, and not past the hour; its weights are
+  a pickle under a licence that does not say whether it covers them. It is not
+  a dependency of this library.
 - **A check on rare events.** The measure is on moments of heavy rain drawn
   at random, not on the [catalogue of rare rain](catalogue.md): the 2026
   archive it comes from has hourly frames, and a nowcast needs one every five

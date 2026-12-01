@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `tools/measure_irene.py` and the `irene` dependency group: IRENE (FBK) measured
+  against the nowcast and persistence over HTTP, its weights kept in their own
+  container. The results, on 2020 and on 2021–2025, are in the nowcast page (#55).
+- `tools/measure_nowcast.cases` takes an `until` year.
+
 ## [0.7.0] - 2026-11-29
 
 ### Removed

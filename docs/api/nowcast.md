@@ -286,9 +286,9 @@ On 60 other storms of the same history (another seed), not on the 120 above.
   futures: it says nothing about two places together (a whole catchment),
   only about each pixel.
 - **A learned nowcast.** IRENE, measured above, is better on widespread rain
-  and on the chance, not on heavy rain, and not past the hour; its weights are
-  a pickle under a licence that does not say whether it covers them. It is not
-  a dependency of this library.
+  and on the chance, not on heavy rain, and not past the hour. It is an
+  optional engine, [`dpc_radar.irene`](irene.md), asked over HTTP up to an
+  hour; it is not a dependency, and its weights never enter the library.
 - **A check on rare events.** The measure is on moments of heavy rain drawn
   at random, not on the [catalogue of rare rain](catalogue.md): the 2026
   archive it comes from has hourly frames, and a nowcast needs one every five

@@ -10,6 +10,12 @@
 #                    where the map opens, and the name shown: the municipality
 #                    that hosts the page (default: Gioia del Colle). See .env.example.
 #   DPC_RADAR_DAYS   how many days of frames `init` downloads (default 2)
+#
+#   docker compose --profile irene up -d irene
+#                    IRENE, the learned nowcast of FBK, for dpc_radar.irene:
+#                    on http://127.0.0.1:8086, and http://irene:8000 from the
+#                    other services. Downloads 770 MB of weights the first
+#                    time, checks their sha256 every time; needs 7 GB of memory.
 #   DATA_ROOT        the data folder shared with Limen and the other libraries:
 #                    the library's own folder is $DATA_ROOT/dpc-radar (default
 #                    ./data/dpc-radar). Create it first, so that it is yours.
@@ -71,9 +77,73 @@ services:
     <<: *radar
     profiles: [tools]
     command: ["python"]
+    environment:
+      DATA_ROOT: /data
+      DPC_RADAR_IRENE_URL: http://irene:8000
     stdin_open: true
     tty: true
+
+  # IRENE's weights, downloaded once from Hugging Face at the commit of the
+  # code, and checked. They are not redistributed: whoever turns the profile
+  # on downloads them. Whether their licence (the code's is BSD-2-Clause)
+  # covers them, the authors have not said yet.
+  irene-weights:
+    image: curlimages/curl:8.11.1
+    profiles: [irene]
+    # root in the container, because a new volume is root's; no capabilities.
+    user: "0:0"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      IRENE_COMMIT: &irene-commit 6a37e54cebe0b5bb876490e88d4facc13197666e
+      IRENE_SHA256: 58df5c2d43e131b632ec9cf41e66465b7c7167202a851a4aaa84951308f74699
+    volumes:
+      - irene-weights:/weights
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        if [ ! -f /weights/model.ckpt ]; then
+          curl -fL --retry 3 -o /weights/model.ckpt.part \
+            "https://huggingface.co/it4lia/irene/resolve/$${IRENE_COMMIT}/model.ckpt"
+          mv /weights/model.ckpt.part /weights/model.ckpt
+        fi
+        echo "$${IRENE_SHA256}  /weights/model.ckpt" | sha256sum -c -
+
+  # The weights are a pickle, and loading a pickle runs code: they run here,
+  # with no privileges and a read-only disk, never in the library.
+  irene:
+    image: dpc-radar-irene:6a37e54
+    container_name: dpc-radar-irene
+    build:
+      context: irene
+      args:
+        IRENE_COMMIT: *irene-commit
+    profiles: [irene]
+    depends_on:
+      irene-weights:
+        condition: service_completed_successfully
+    environment:
+      OMP_NUM_THREADS: ${IRENE_THREADS:-4}
+      HOME: /tmp
+    volumes:
+      - irene-weights:/weights:ro
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # Ten members in one call need more than this: dpc_radar.irene asks three.
+    mem_limit: ${IRENE_MEMORY:-7g}
+    ports:
+      - "${DPC_RADAR_BIND:-127.0.0.1}:8086:8000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "/app/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
 
 volumes:
   # The frames and the reports: kept between one run and the next.
   radar-data:
+  irene-weights:

@@ -25,6 +25,7 @@ nav = [
     { "Storms as objects" = "api/storms.md" },
     { "Catalogue of rare rain" = "api/catalogue.md" },
     { "The next two hours" = "api/nowcast.md" },
+    { "IRENE, a learned nowcast" = "api/irene.md" },
     { "Criticality bulletins" = "api/bulletins.md" },
     { "Facts for assistants" = "api/facts.md" },
     { "Event reports" = "api/report.md" },

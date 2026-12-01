@@ -553,7 +553,7 @@ wheels = [
 
 [[package]]
 name = "dpc-radar"
-version = "0.7.0"
+version = "0.8.0"
 source = { editable = "." }
 dependencies = [
     { name = "httpx" },
@@ -574,6 +574,10 @@ facts = [
 ]
 history = [
     { name = "numcodecs" },
+]
+irene = [
+    { name = "h5py" },
+    { name = "scipy" },
 ]
 nowcast = [
     { name = "scipy" },
@@ -597,6 +601,7 @@ demo = [
     { name = "uvicorn" },
 ]
 dev = [
+    { name = "h5py" },
     { name = "matplotlib" },
     { name = "mypy" },
     { name = "numcodecs" },
@@ -632,6 +637,7 @@ vision = [
 
 [package.metadata]
 requires-dist = [
+    { name = "h5py", marker = "extra == 'irene'", specifier = ">=3.11" },
     { name = "httpx", specifier = ">=0.27" },
     { name = "matplotlib", marker = "extra == 'report'", specifier = ">=3.9" },
     { name = "numcodecs", marker = "extra == 'arco'", specifier = ">=0.13" },
@@ -639,13 +645,14 @@ requires-dist = [
     { name = "numpy", specifier = ">=2.0" },
     { name = "rasterio", specifier = ">=1.4" },
     { name = "scipy", marker = "extra == 'facts'", specifier = ">=1.13" },
+    { name = "scipy", marker = "extra == 'irene'", specifier = ">=1.13" },
     { name = "scipy", marker = "extra == 'nowcast'", specifier = ">=1.13" },
     { name = "scipy", marker = "extra == 'storms'", specifier = ">=1.13" },
     { name = "shapely", marker = "extra == 'bulletins'", specifier = ">=2.0" },
     { name = "shapely", marker = "extra == 'facts'", specifier = ">=2.0" },
     { name = "shapely", marker = "extra == 'report'", specifier = ">=2.0" },
 ]
-provides-extras = ["history", "arco", "bulletins", "storms", "nowcast", "facts", "report"]
+provides-extras = ["history", "arco", "bulletins", "storms", "nowcast", "irene", "facts", "report"]
 
 [package.metadata.requires-dev]
 bench = [
@@ -658,6 +665,7 @@ demo = [
     { name = "uvicorn", specifier = ">=0.30" },
 ]
 dev = [
+    { name = "h5py", specifier = ">=3.11" },
     { name = "matplotlib", specifier = ">=3.9" },
     { name = "mypy", specifier = ">=1.13" },
     { name = "numcodecs", specifier = ">=0.13" },

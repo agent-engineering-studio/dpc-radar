@@ -6,8 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-01
+
 ### Added
 
+- `dpc_radar.irene` (extra `irene`): IRENE, the learned nowcast of FBK, as an
+  optional engine asked over HTTP, up to 60 minutes. `Irene.chance` (the share
+  of the members over a threshold), `Irene.rain_ahead` (their mean) and
+  `Irene.members`, as `Forecast`s; the URL from `DPC_RADAR_IRENE_URL`. The
+  extrapolation of `dpc_radar.nowcast` stays the default and the only one past
+  the hour (#55).
+- `compose.yaml`, profile `irene`: the server, built from the Hugging Face repo
+  at commit `6a37e54`; the weights downloaded once and checked by sha256, run
+  without privileges on a read-only disk, on `127.0.0.1:8086`.
 - `tools/measure_irene.py` and the `irene` dependency group: IRENE (FBK) measured
   against the nowcast and persistence over HTTP, its weights kept in their own
   container. The results, on 2020 and on 2021–2025, are in the nowcast page (#55).

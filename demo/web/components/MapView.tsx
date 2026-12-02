@@ -60,8 +60,9 @@ export default function MapView(props: Props) {
       minZoom: MIN_ZOOM,
       maxZoom: MAX_ZOOM,
       zoomSnap: 0.25,
-      // The map is in a page that scrolls: the wheel moves the page, the buttons zoom.
-      scrollWheelZoom: false,
+      // The map fills the window: the wheel zooms it, as on any map.
+      scrollWheelZoom: true,
+      wheelPxPerZoomLevel: 120,
       zoomControl: false,
       maxBounds: [
         [30, -4],

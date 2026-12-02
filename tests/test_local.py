@@ -34,6 +34,15 @@ def test_default_directory(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> N
     assert default_directory() == tmp_path / "home" / ".cache" / "dpc-radar"
 
 
+def test_one_library_can_be_moved_on_its_own(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path / "root"))
+    monkeypatch.setenv("DPC_RADAR_DATA_DIR", str(tmp_path / "radar"))
+    assert default_directory() == tmp_path / "radar"
+    assert merging_directory() == tmp_path / "radar" / "merging"
+
+
 def test_the_readers_default_to_the_library_folder(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

@@ -3,9 +3,13 @@
 The folder is, in this order:
 
 1. the one the caller passes;
-2. ``$DATA_ROOT/dpc-radar``: ``DATA_ROOT`` is the root shared with Limen and
+2. ``$DPC_RADAR_DATA_DIR``: this library alone somewhere else;
+3. ``$DATA_ROOT/dpc-radar``: ``DATA_ROOT`` is the root shared with Limen and
    the other libraries of agent-engineering-studio, each in a folder of its own;
-3. ``$XDG_CACHE_HOME/dpc-radar``, or ``~/.cache/dpc-radar``.
+4. ``$XDG_CACHE_HOME/dpc-radar``, or ``~/.cache/dpc-radar``.
+
+2 and 3 are the rule of every Limen library (:func:`limen_common.data_dir`);
+4 stays this library's own, so that a folder filled before keeps being read.
 
 Inside it:
 
@@ -27,6 +31,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
 import httpx
+from limen_common import data_dir
+from limen_common.paths import env_name
 
 if TYPE_CHECKING:
     from dpc_radar.archive import ArchiveReport
@@ -38,9 +44,8 @@ IT_DPC_SRI: Final = "it_dpc_sri"
 
 def default_directory() -> Path:
     """The library's folder when the caller names none: see the module."""
-    root = os.environ.get("DATA_ROOT")
-    if root:
-        return Path(root).expanduser() / PACKAGE
+    if os.environ.get(env_name(PACKAGE)) or os.environ.get("DATA_ROOT"):
+        return data_dir(PACKAGE).expanduser()
     cache = os.environ.get("XDG_CACHE_HOME")
     return (Path(cache) if cache else Path.home() / ".cache") / PACKAGE
 

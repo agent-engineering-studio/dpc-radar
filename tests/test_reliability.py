@@ -80,3 +80,19 @@ def test_score_on_the_pixels_of_a_frame(name: str) -> None:
     expected = reliability(lons[0], lats[0]).score
     assert expected is not None
     assert float(score[10, 10]) == pytest.approx(expected, abs=0.011)
+
+
+def test_the_shared_scale_keeps_the_score_and_says_why() -> None:
+    r = reliability(*LIPARI)
+    common = r.common()
+    assert common.measured and common.score == r.score
+    assert any(reason.startswith("visibility") for reason in common.reasons)
+    assert not any(reason.startswith("agreement") for reason in common.reasons)  # not known
+    assert any("lowest beam" in reason for reason in common.reasons)
+    assert common.reasons[-1].startswith("nearest radar")
+
+
+def test_outside_the_mosaic_the_shared_scale_is_not_measured() -> None:
+    common = reliability(30.0, 42.0).common()
+    assert not common.measured and common.score is None
+    assert common.level == "none"

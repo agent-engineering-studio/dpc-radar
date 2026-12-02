@@ -20,6 +20,10 @@ off) raises :class:`~dpc_radar.errors.DpcRadarError`.
 
 The client keeps no state between calls: no cache, no logging. Holding on to
 the last frame, and deciding what a failure means, is the caller's job.
+
+The retry policy is the one of every Limen library,
+:class:`limen_common.http.RetryPolicy`: a ``Retry-After`` in seconds is
+honoured, and no wait is longer than 30 s.
 """
 
 from __future__ import annotations
@@ -31,6 +35,7 @@ from types import TracebackType
 from typing import Any, Final, final
 
 import httpx
+from limen_common.http import RetryPolicy, send
 
 from dpc_radar.errors import DpcRadarError
 from dpc_radar.grid import RainGrid
@@ -50,7 +55,6 @@ from dpc_radar.products import (
 from dpc_radar.status import STATUS_BASE, STATUS_PERIOD, NetworkStatus, parse_status, status_url
 
 Send = Callable[..., Awaitable[httpx.Response]]
-_RETRY_STATUS = frozenset({429, 500, 502, 503, 504})
 #: How many files back :meth:`RadarClient.radar_status` looks for the newest one.
 _STATUS_TRIES = 4
 
@@ -88,6 +92,15 @@ class Absent:
 ABSENT: Final = Absent()
 
 
+class _Policy(RetryPolicy):
+    """The shared policy, except for a frame the DPC no longer keeps: retrying cannot help."""
+
+    def should_retry(self, response: httpx.Response) -> bool:
+        return super().should_retry(response) and not is_expired(
+            response.status_code, response.text
+        )
+
+
 class RadarClient:
     """The open DPC radar API (``radar-api.protezionecivile.it``)."""
 
@@ -108,8 +121,7 @@ class RadarClient:
             None if send is not None else httpx.AsyncClient(follow_redirects=True)
         )
         self._send_hook = send
-        self._retries = retries
-        self._backoff_s = backoff_s
+        self._policy = _Policy(retries=retries, backoff_s=backoff_s)
         self._timeout_s = timeout_s
         self._base = base.rstrip("/")
         self._status_base = status_base
@@ -207,21 +219,9 @@ class RadarClient:
         if self._send_hook is not None:
             return await self._send_hook(method, url, **kwargs)
         assert self._client is not None
-        for attempt in range(self._retries + 1):
-            try:
-                response = await self._client.request(method, url, **kwargs)
-            except httpx.TransportError:
-                if attempt == self._retries:
-                    raise
-            else:
-                if response.status_code not in _RETRY_STATUS:
-                    return response
-                if is_expired(response.status_code, response.text):
-                    return response  # gone for good: retrying cannot help
-                if attempt == self._retries:
-                    return response
-            await self._sleep(self._backoff_s * 2**attempt)
-        raise AssertionError("unreachable")  # pragma: no cover
+        return await send(
+            self._client, method, url, policy=self._policy, sleep=self._sleep, **kwargs
+        )
 
 
 __all__ = ["ABSENT", "Absent", "RadarClient", "Send"]

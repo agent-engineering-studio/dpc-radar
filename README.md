@@ -682,6 +682,7 @@ year.
 ### Where the data lives
 
 With no folder given, the library keeps its data in one place:
+`$DPC_RADAR_DATA_DIR` to move this library alone, else
 `$DATA_ROOT/dpc-radar` when `DATA_ROOT` is set (the root shared with
 [Limen](https://github.com/agent-engineering-studio/limen) and the other
 libraries, each in a folder of its own), otherwise `$XDG_CACHE_HOME/dpc-radar`

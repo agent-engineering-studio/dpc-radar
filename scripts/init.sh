@@ -24,7 +24,7 @@ if command -v npm >/dev/null 2>&1; then
     echo "Installing the page of the demo"
     (cd demo/web && npm install --no-audit --no-fund)
 else
-    echo "warning: Node is not installed: everything works but 'make demo'" >&2
+    echo "warning: Node is not installed: everything works but 'make ui'" >&2
 fi
 
 sh scripts/fetch-data.sh
@@ -33,7 +33,7 @@ cat <<'NEXT'
 
 Ready. Now:
 
-    make demo                              the demo, on http://localhost:3000
+    make ui                                the rain map, on http://localhost:3000
     uv run dpc-radar --help                the command line
     uv run python                          then: import dpc_radar
 

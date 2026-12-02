@@ -388,7 +388,7 @@ too) and [Node](https://nodejs.org/) 20 or later:
 git clone https://github.com/agent-engineering-studio/dpc-radar
 cd dpc-radar
 scripts/init.sh          # installs everything, downloads two days of frames into ./data
-make demo                # the demo, on http://localhost:3000
+make ui                  # the rain map, on http://localhost:3000
 ```
 
 <p align="center">

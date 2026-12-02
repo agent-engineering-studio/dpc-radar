@@ -27,7 +27,7 @@ later:
 
 ```bash
 scripts/init.sh
-make demo
+make ui
 ```
 
 Then open http://localhost:3000.

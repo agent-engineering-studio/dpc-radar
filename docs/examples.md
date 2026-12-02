@@ -46,7 +46,7 @@ how far the radar can be trusted. Every card shows the Python that gives it.
 git clone https://github.com/agent-engineering-studio/dpc-radar
 cd dpc-radar
 docker compose up                     # with Docker alone
-scripts/init.sh && make demo          # or with uv
+scripts/init.sh && make ui            # or with uv
 ```
 
 Then open http://localhost:3000. More in

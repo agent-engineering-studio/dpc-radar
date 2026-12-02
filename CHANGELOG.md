@@ -6,9 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- `make ui` runs the rain map: it is a UI to use, not only a demo. `make demo`
+  stays as its old name.
+
 ### Fixed
 
-- The demo map zooms with the mouse wheel again: the new interface fills the
+- The map zooms with the mouse wheel again: the new interface fills the
   window, so the wheel no longer has a page to scroll.
 
 ## [0.9.0] - 2026-12-02

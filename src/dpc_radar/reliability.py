@@ -47,6 +47,8 @@ from typing import Final, Literal
 import numpy as np
 import rasterio
 from affine import Affine
+from limen_common import Point, haversine_m
+from limen_common import Reliability as Trust
 from rasterio.crs import CRS
 from rasterio.warp import Resampling, reproject
 from rasterio.warp import transform as warp_points
@@ -140,6 +142,28 @@ class Reliability:
     def reliable(self) -> bool | None:
         """Can a reading here be trusted? ``None`` outside the map."""
         return None if self.score is None else self.score >= RELIABLE_FROM
+
+    def common(self) -> Trust:
+        """This answer on the scale all Limen libraries share: :class:`limen_common.Reliability`.
+
+        Not measured outside the mosaic; otherwise the score, with each known
+        part as a reason a person can check.
+        """
+        if self.score is None:
+            return Trust.not_measured("outside the radar mosaic")
+        reasons = [
+            f"{name} {value:.2f}"
+            for name, value in (
+                ("visibility", self.visibility),
+                ("coverage", self.coverage),
+                ("agreement", self.agreement),
+            )
+            if value is not None
+        ]
+        if self.beam_height is not None:
+            reasons.append(f"lowest beam {self.beam_height:.0f} m above the ground")
+        reasons.append(f"nearest radar {self.nearest_site}, {self.distance_km:.0f} km")
+        return Trust.of(self.score, *reasons)
 
 
 @dataclass(frozen=True)
@@ -237,9 +261,5 @@ def nearest_site(lon: float, lat: float) -> tuple[RadarSite, float]:
 
 
 def _km(lon1: float, lat1: float, lon2: float, lat2: float) -> float:
-    p1, p2 = math.radians(lat1), math.radians(lat2)
-    a = (
-        math.sin((p2 - p1) / 2) ** 2
-        + math.cos(p1) * math.cos(p2) * math.sin(math.radians(lon2 - lon1) / 2) ** 2
-    )
-    return 2 * 6371.0 * math.asin(math.sqrt(a))
+    """The great-circle distance in km (:func:`limen_common.haversine_m`)."""
+    return haversine_m(Point(lon1, lat1), Point(lon2, lat2)) / 1000.0

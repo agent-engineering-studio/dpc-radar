@@ -131,6 +131,24 @@ async def test_retries_5xx_then_succeeds() -> None:
     assert calls["/downloadProduct"] == 3 and waits[:2] == [1, 2]
 
 
+async def test_a_retry_after_is_honoured() -> None:
+    answers = iter([httpx.Response(503, headers={"Retry-After": "7"})])
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        return next(answers, httpx.Response(200, json={"lastProducts": []}))
+
+    waits: list[float] = []
+
+    async def sleep(seconds: float) -> None:
+        waits.append(seconds)
+
+    async with RadarClient(
+        httpx.AsyncClient(transport=httpx.MockTransport(handle)), sleep=sleep
+    ) as radar:
+        assert await radar.last_product("CUM24") is None
+    assert waits == [7.0]
+
+
 async def test_gives_up_after_the_retries() -> None:
     transport, calls = api(fail_first=10)
     async with client(transport, retries=2) as radar:

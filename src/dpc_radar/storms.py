@@ -31,6 +31,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 import numpy as np
+from limen_common import Point, haversine_m
 from rasterio.warp import transform as warp_points
 
 from dpc_radar.errors import DpcRadarError
@@ -143,12 +144,8 @@ class Track:
 
 
 def _km(lon1: float, lat1: float, lon2: float, lat2: float) -> float:
-    p1, p2 = math.radians(lat1), math.radians(lat2)
-    a = (
-        math.sin((p2 - p1) / 2) ** 2
-        + math.cos(p1) * math.cos(p2) * math.sin(math.radians(lon2 - lon1) / 2) ** 2
-    )
-    return 2 * 6371.0 * math.asin(math.sqrt(a))
+    """The great-circle distance in km (:func:`limen_common.haversine_m`)."""
+    return haversine_m(Point(lon1, lat1), Point(lon2, lat2)) / 1000.0
 
 
 def _pixel_km2(grid: RainGrid) -> np.ndarray:

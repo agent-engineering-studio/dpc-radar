@@ -23,9 +23,28 @@ All notable changes to this project are documented here. The format follows
   on (9 June to 16 November 2026), and whether a time falls in that part of the
   year. A winter reading is outside the fit. ([#60])
 
+- `Reliability.common()`: the reliability at a point on the scale every Limen
+  library shares, a `limen_common.Reliability` (not measured outside the
+  mosaic; the known parts as reasons). ([#61])
+- `DPC_RADAR_DATA_DIR` moves this library's folder alone, before
+  `DATA_ROOT`. ([#61])
+
 [#60]: https://github.com/agent-engineering-studio/dpc-radar/issues/60
+[#61]: https://github.com/agent-engineering-studio/dpc-radar/issues/61
 
 ### Changed
+
+- The library now depends on [limen-common](https://github.com/agent-engineering-studio/limen-common)
+  (`limen-common[http]>=0.1.1`), the building blocks shared by the Limen libraries. ([#61])
+- `RadarClient` retries with `limen_common.http.send`: the same statuses as
+  before (429, 500, 502, 503, 504, never a frame that is gone), but a
+  `Retry-After` in seconds is now honoured and no wait is longer than 30 s.
+- The distances to the radars and the paths of the storms use
+  `limen_common.haversine_m` (mean Earth radius 6,371.0088 km instead of
+  6,371 km: under 0.2 m in 100 km).
+- `default_directory()` follows `limen_common.data_dir` for the variables;
+  without any, it is still `$XDG_CACHE_HOME/dpc-radar` or `~/.cache/dpc-radar`
+  (not `./data/dpc-radar`), so a folder already filled keeps being read.
 
 - The demo has a new interface: a dark page where the map fills the window and
   the rain is the brightest thing on it. The layers and their switches float

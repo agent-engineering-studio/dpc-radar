@@ -1,17 +1,27 @@
-# The demo
+# The rain map
 
 A live map of the rain, on OpenStreetMap, made to sit on the site of a public
-body: it opens on the place you give it, or on Gioia del Colle, in Apulia. Click a point, an alert
+body: it opens on the place you give it, or on the whole of Italy. Click a point, an alert
 zone, a storm or a radar, and a card shows what dpc-radar knows about it. It is here to show the library at work, and to be copied from: every card
 has the lines of Python that give it.
 
-![The demo: the rain of the last 24 hours over central Italy, the alert zones, and the card of a point](../docs/images/demo.png)
+![The rain map: a dark page with the whole of Italy and the rain of the last 24 hours, the layers and the legend floating over the map, the film of the next 24 hours at the bottom, and beside it how to read the rain at a place](../docs/images/demo.png)
 
-**Play**, under the legend, shows how the rain moved: the last thirteen frames
-of the layer, one every ten minutes for the rain rate, one every thirty for
-the sums. The slider stops on a frame; **Live** goes back to the newest one.
+The buttons at the top choose the rain already fallen (now, or the last 1 to
+24 hours). **Play**, at the bottom, is the rain to come, from now to 24 hours
+ahead, with the day on every time: the newest radar frame, the nowcast every
+ten minutes up to two hours (striped), then the weather model ICON-2I of the
+Agenzia ItaliaMeteo hour by hour (dotted). While it plays the buttons at the
+top wait for Pause. The slider stops on a frame; **Live** goes back to the
+map of the layer. The mouse wheel zooms the map.
 
-![The demo playing the rain of the last 24 hours](../docs/images/demo.gif)
+The model comes from [MeteoHub](https://meteohub.agenziaitaliameteo.it/nwp/ICON-2I_SURFACE_PRESSURE_LEVELS/)
+(open data, CC BY 4.0, no key): one file of about 80 MB a run, `TOT_PREC`,
+downloaded by `demo/icon2i.py` into `$DATA_ROOT/icon2i` and checked for a new
+run every 30 minutes. The rain of an hour is the difference of two of its
+totals.
+
+![The film of the next 24 hours over Italy: the newest radar frame, the nowcast, then the weather model ICON-2I hour by hour, with the day and the source of every frame under the bar](../docs/images/demo.gif)
 
 ## Run it
 
@@ -27,7 +37,7 @@ later:
 
 ```bash
 scripts/init.sh
-make demo
+make ui
 ```
 
 Then open http://localhost:3000.
@@ -46,9 +56,9 @@ DPC_RADAR_PLACE="Comune di Gioia del Colle" docker compose up
 
 | Variable | What it does | Without it |
 |---|---|---|
-| `DPC_RADAR_LAT`, `DPC_RADAR_LON` | where the map opens, in decimal degrees | Gioia del Colle |
-| `DPC_RADAR_ZOOM` | the zoom it opens at, 5 to 13 | 11 with coordinates, 10 without |
-| `DPC_RADAR_PLACE` | the name in the header and on the marker | "dpc-radar" |
+| `DPC_RADAR_LAT`, `DPC_RADAR_LON` | where the map opens, in decimal degrees | all of Italy |
+| `DPC_RADAR_ZOOM` | the zoom it opens at, 5 to 13 | 9 with coordinates, 6 without |
+| `DPC_RADAR_PLACE` | the name in the header, and on the marker under the mouse | "dpc-radar" |
 | `DPC_RADAR_LAYER` | what the map shows first: `now`, `1`, `3`, `6`, `12` or `24` | `now` |
 | `DPC_RADAR_TILES`, `DPC_RADAR_TILES_CREDIT` | the tiles of the background map, and their credit | OpenStreetMap |
 

@@ -37,8 +37,28 @@ const en = {
     "radar and rain gauges («Merging»)": "radar and rain gauges («Merging»)",
   } as Record<string, string>,
   play: "Play",
+  pauseFirst: "Pause the film to change what the map shows",
+  filmLegend: "Rain rate, next 24 hours",
+  filmSource: { radar: "Radar, now", nowcast: "Forecast · radar nowcast", model: "Forecast · model" } as Record<
+    string,
+    string
+  >,
+  modelSource: (name: string, run: string) => `Forecast · model ${name}, run of ${run.slice(11, 16)} UTC`,
+  filmNote: {
+    radar: "The newest radar frame of the DPC.",
+    nowcast: "The newest radar frame moved the way the rain is moving: good for about two hours; storms born later are not in it.",
+    model: "The weather model ICON-2I of the Agenzia ItaliaMeteo (2.2 km, CC BY 4.0): the rain of the hour that ends at this time.",
+  } as Record<string, string>,
   pause: "Pause",
-  playTitle: "Play how the rain moved in the last frames",
+  playTitle: "Play the next 24 hours: radar for the first two, then the weather model",
+  observed: "Observed",
+  forecast: "Forecast",
+  nowMark: "now",
+  forecastFor: "Forecast for",
+  forecastNote:
+    "Forecast: the rain seen now, moved the way it is moving (nowcast). Storms born later are not in it.",
+  inMin: (m: number) => `in ${m} min`,
+  inHours: (h: number, m: number) => `in ${h} h ${m} min`,
   frame: "Frame",
   live: "Live",
   liveTitle: "Back to the newest frame, and the storms",
@@ -127,7 +147,8 @@ const en = {
   skip: "Skip to the content",
   owner: "Open data of the Italian Civil Protection Department",
   taglineHere: "the rain here, live from the radar",
-  start: "Gioia del Colle",
+  start: "Back to Italy",
+  startPoint: "Back to the start",
   backTo: (place: string) => `Back to ${place}`,
   readTitle: "Read the rain at a place",
   stormsNear: "Storms within 50 km",
@@ -179,8 +200,25 @@ const it: Words = {
     "radar and rain gauges («Merging»)": "radar e pluviometri («Merging»)",
   },
   play: "Play",
+  pauseFirst: "Metti in pausa per cambiare quello che mostra la mappa",
+  filmLegend: "Intensità di pioggia, prossime 24 ore",
+  filmSource: { radar: "Radar, adesso", nowcast: "Previsto · nowcast radar", model: "Previsto · modello" },
+  modelSource: (name, run) => `Previsto · modello ${name}, corsa delle ${run.slice(11, 16)} UTC`,
+  filmNote: {
+    radar: "L'ultima immagine radar del DPC.",
+    nowcast: "L'ultima immagine radar spostata come si sta muovendo la pioggia: vale per circa due ore; i temporali che nascono dopo non ci sono.",
+    model: "Il modello meteorologico ICON-2I dell'Agenzia ItaliaMeteo (2,2 km, CC BY 4.0): la pioggia dell'ora che finisce a quest'ora.",
+  },
   pause: "Pausa",
-  playTitle: "Guarda come si è mossa la pioggia nelle ultime immagini",
+  playTitle: "Guarda le prossime 24 ore: il radar per le prime due, poi il modello meteorologico",
+  observed: "Osservato",
+  forecast: "Previsto",
+  nowMark: "adesso",
+  forecastFor: "Previsione per le",
+  forecastNote:
+    "Previsione: la pioggia vista adesso, spostata come si sta muovendo (nowcast). I temporali che nascono dopo non ci sono.",
+  inMin: (m) => `tra ${m} min`,
+  inHours: (h, m) => `tra ${h} h ${m} min`,
   frame: "Immagine",
   live: "Diretta",
   liveTitle: "Torna all'ultima immagine, e ai temporali",
@@ -266,7 +304,8 @@ const it: Words = {
   skip: "Vai al contenuto",
   owner: "Dati aperti del Dipartimento della Protezione Civile",
   taglineHere: "la pioggia qui, in diretta dal radar",
-  start: "Gioia del Colle",
+  start: "Torna all'Italia",
+  startPoint: "Torna al punto di partenza",
   backTo: (place) => `Torna a ${place}`,
   readTitle: "Leggi la pioggia in un punto",
   stormsNear: "Temporali entro 50 km",
@@ -298,9 +337,19 @@ function text(lang: Lang) {
     month: "short",
     timeZone: "Europe/Rome",
   });
+  const stampFormat = new Intl.DateTimeFormat(w.locale, {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Rome",
+  });
   return {
     ...w,
     lang,
+    /** A time with its day, in Italy: "mer 2 dic, 19:40". */
+    dayClock: (stamp: string) => stampFormat.format(when(stamp)),
     day: (date: string) => dayFormat.format(new Date(`${date}T12:00:00Z`)),
     whole: (value: number) => Math.round(value).toLocaleString(w.locale),
     mm: (value: number | null | undefined) =>
@@ -312,6 +361,13 @@ function text(lang: Lang) {
       if (minutes < 1) return w.justNow;
       if (minutes < 60) return w.minAgo(minutes);
       return w.hoursAgo(Math.floor(minutes / 60), minutes % 60);
+    },
+    /** How long until a time to come, or how long ago if it is past. */
+    until(stamp: string, now = Date.now()): string {
+      const minutes = Math.round((when(stamp).getTime() - now) / 60000);
+      if (minutes < 1) return w.justNow;
+      if (minutes < 60) return w.inMin(minutes);
+      return w.inHours(Math.floor(minutes / 60), minutes % 60);
     },
     going(moving: Moving): string | null {
       if (!moving) return null;

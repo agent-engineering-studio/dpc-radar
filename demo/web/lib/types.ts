@@ -18,11 +18,18 @@ export type Layer = {
   python: string;
 };
 
+/** Where a frame of the film comes from: the newest radar frame, the nowcast, or the weather model. */
+export type FrameSource = "radar" | "nowcast" | "model";
+
+/** The next 24 hours, from now: what Play shows, whatever layer the map has. */
 export type Film = {
-  key: LayerKey;
   product: string;
-  step_minutes: number;
-  frames: { time: string; image: string }[];
+  /** The newest radar frame: the film starts there. */
+  now: string;
+  frames: { time: string; image: string; source: FrameSource; forecast: boolean }[];
+  /** The run of the weather model the hours after the nowcast come from; null without it. */
+  model: { name: string; run: string; credit: string } | null;
+  legend: { from: number; colour: string }[];
 };
 
 export type Moving = { kmh: number; towards_degrees: number } | null;

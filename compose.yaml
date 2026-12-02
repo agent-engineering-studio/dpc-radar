@@ -8,7 +8,7 @@
 #   DPC_RADAR_PORT   the port of the demo (default 3000)
 #   DPC_RADAR_LAT, DPC_RADAR_LON, DPC_RADAR_PLACE
 #                    where the map opens, and the name shown: the municipality
-#                    that hosts the page (default: Gioia del Colle). See .env.example.
+#                    that hosts the page (default: all of Italy). See .env.example.
 #   DPC_RADAR_DAYS   how many days of frames `init` downloads (default 2)
 #
 #   docker compose --profile irene up -d irene

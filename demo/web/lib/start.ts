@@ -1,6 +1,5 @@
 // Where the map opens. A municipality that puts this page on its site gives its own
-// coordinates, in the environment or in the address of the page; with none, Gioia del Colle,
-// in Apulia.
+// coordinates, in the environment or in the address of the page; with none, all of Italy.
 
 import type { LayerKey } from "./types";
 
@@ -14,7 +13,7 @@ export type Start = {
   given: boolean;
   /** What the map shows when it opens: the rain of now, or of the last hours. */
   layer: LayerKey;
-  /** One of the older frames of the film, 0 the oldest; null is the live map. */
+  /** One frame of the film of the next 24 hours, 0 being now; null is the live map. */
   frame: number | null;
 };
 
@@ -23,18 +22,17 @@ const LAYERS: LayerKey[] = ["now", "1", "3", "6", "12", "24"];
 /** The layer and the frame asked for: the first valid one, whoever gave the coordinates. */
 function view(sources: Asked[]): Pick<Start, "layer" | "frame"> {
   const layer = sources.map((one) => one.layer?.trim()).find((one) => LAYERS.includes(one as LayerKey));
-  const frame = sources.map((one) => number(one.frame)).find((one) => one !== null && one >= 0 && one <= 12);
+  const frame = sources.map((one) => number(one.frame)).find((one) => one !== null && one >= 0 && one <= 40);
   return { layer: (layer as LayerKey) ?? "now", frame: frame === undefined || frame === null ? null : Math.round(frame) };
 }
 
 export type Asked = { lat?: string; lon?: string; zoom?: string; place?: string; layer?: string; frame?: string };
 
-// Gioia del Colle (Bari), the centre of the town.
-const DEFAULT = { lat: 40.7997, lon: 16.9236 };
-// The town with the Murge around it: the storms that are coming are in the picture.
-const DEFAULT_ZOOM = 10;
-// A municipality and its neighbours.
-const PLACE_ZOOM = 11;
+// The middle of Italy: with no place given, the whole country, islands included.
+const DEFAULT = { lat: 41.9, lon: 12.6 };
+const DEFAULT_ZOOM = 6;
+// A municipality and some 100 km around it: the storms that are coming are in the picture.
+const PLACE_ZOOM = 9;
 export const MIN_ZOOM = 5;
 export const MAX_ZOOM = 13;
 // What the radar mosaic covers, with a margin: coordinates outside it are a mistake.

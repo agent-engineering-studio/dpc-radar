@@ -60,8 +60,9 @@ export default function MapView(props: Props) {
       minZoom: MIN_ZOOM,
       maxZoom: MAX_ZOOM,
       zoomSnap: 0.25,
-      // The map is in a page that scrolls: the wheel moves the page, the buttons zoom.
-      scrollWheelZoom: false,
+      // The map fills the window: the wheel zooms it, as on any map.
+      scrollWheelZoom: true,
+      wheelPxPerZoomLevel: 120,
       zoomControl: false,
       maxBounds: [
         [30, -4],
@@ -74,7 +75,8 @@ export default function MapView(props: Props) {
       maxZoom: 19,
       attribution:
         `${props.tiles.attribution} · ` +
-        '<a href="https://www.protezionecivile.gov.it/">Dipartimento della Protezione Civile</a>, CC BY-SA 4.0',
+        '<a href="https://www.protezionecivile.gov.it/">Dipartimento della Protezione Civile</a>, CC BY-SA 4.0 · ' +
+        '<a href="https://www.agenziaitaliameteo.it/">Agenzia ItaliaMeteo</a> (ICON-2I), CC BY 4.0',
     }).addTo(m);
     // One pane a layer, so that the rain stays under the shapes one clicks on.
     for (const [name, z] of [
@@ -102,7 +104,8 @@ export default function MapView(props: Props) {
         fillOpacity: 1,
       }).addTo(m);
       if (props.start.place) {
-        here.bindTooltip(props.start.place, { permanent: true, direction: "top", offset: [0, -8], className: "tip place" });
+        // The name on hover only: a label always there covers the rain around the place.
+        here.bindTooltip(props.start.place, { direction: "top", offset: [0, -8], className: "tip place" });
       }
     }
     m.on("click", (e) =>

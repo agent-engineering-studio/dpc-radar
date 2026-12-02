@@ -12,10 +12,11 @@ pioggia sia la cosa più luminosa sulla mappa, si legge anche da telefono, è in
 italiano e in inglese, e i suoi caratteri sono serviti dalla pagina stessa,
 senza CDN.
 
-![La pagina aperta sul Comune di Gioia del Colle](images/demo-comune.png)
+![La pagina aperta sul Comune di Siracusa, con la pioggia delle ultime 24 ore](images/demo-comune.png)
 
-Si apre sulle coordinate dell'ente, con il nome dell'ente in testata, un
-segnaposto sul punto e la scheda di quel punto già aperta:
+Si apre sulle coordinate dell'ente a zoom 9, per vedere anche i temporali in
+arrivo, con il nome dell'ente in testata, un segnaposto sul punto (il nome
+compare passandoci sopra con il mouse) e la scheda di quel punto già aperta:
 
 - la pioggia di adesso e delle ultime 1, 3, 6, 12 e 24 ore;
 - quanto è rara quella pioggia in quel posto;
@@ -24,7 +25,14 @@ segnaposto sul punto e la scheda di quel punto già aperta:
 - l'allerta ufficiale del bollettino di criticità per la zona, oggi e domani;
 - quanto ci si può fidare del radar in quel punto, e quali radar sono accesi.
 
-Senza coordinate la mappa si apre su Gioia del Colle, in Puglia.
+Senza coordinate la mappa si apre sull'Italia intera.
+
+I pulsanti in alto scelgono la pioggia già caduta: adesso, o le ultime 1-24
+ore. In basso, **Play** mostra la pioggia che verrà, da adesso a 24 ore dopo,
+con il giorno accanto a ogni ora: l'ultima immagine radar, la sua previsione
+(nowcast) fino a due ore, tratteggiata, poi il modello meteorologico ICON-2I
+dell'Agenzia ItaliaMeteo ora per ora, a puntini (dati aperti, CC BY 4.0).
+Mentre la riproduzione è in corso i pulsanti in alto aspettano la pausa.
 
 ```bash
 cp .env.example .env
@@ -37,9 +45,9 @@ docker compose up
 
 | Variabile | Che cosa fa | Senza |
 |---|---|---|
-| `DPC_RADAR_LAT`, `DPC_RADAR_LON` | le coordinate su cui la mappa si apre, in gradi decimali | Gioia del Colle |
-| `DPC_RADAR_ZOOM` | lo zoom di partenza, da 5 a 13 | 11 con le coordinate, 10 senza |
-| `DPC_RADAR_PLACE` | il nome mostrato in testata e sul segnaposto | «dpc-radar» |
+| `DPC_RADAR_LAT`, `DPC_RADAR_LON` | le coordinate su cui la mappa si apre, in gradi decimali | l'Italia intera |
+| `DPC_RADAR_ZOOM` | lo zoom di partenza, da 5 a 13 | 9 con le coordinate, 6 senza |
+| `DPC_RADAR_PLACE` | il nome mostrato in testata, e sul segnaposto al passaggio del mouse | «dpc-radar» |
 | `DPC_RADAR_LAYER` | che cosa mostra la mappa all'apertura: `now`, `1`, `3`, `6`, `12` o `24` | `now` |
 | `DPC_RADAR_TILES` | l'indirizzo delle tessere della mappa di sfondo | OpenStreetMap |
 | `DPC_RADAR_TILES_CREDIT` | l'attribuzione di quelle tessere | OpenStreetMap |

@@ -46,17 +46,17 @@ how far the radar can be trusted. Every card shows the Python that gives it.
 git clone https://github.com/agent-engineering-studio/dpc-radar
 cd dpc-radar
 docker compose up                     # with Docker alone
-scripts/init.sh && make demo          # or with uv
+scripts/init.sh && make ui            # or with uv
 ```
 
 Then open http://localhost:3000. More in
 [Run it on your machine](index.md#run-it-on-your-machine).
 
-![The demo: the rain of the last 24 hours over central Italy, the alert zones, and the card of a point](images/demo.png)
+![The rain map: a dark page with the whole of Italy and the rain of the last 24 hours, the layers and the legend floating over the map, the film of the next 24 hours at the bottom, and beside it how to read the rain at a place](images/demo.png)
 
-Play shows how the rain moved in the last frames:
+Play runs through the next 24 hours from now: the radar, its nowcast up to two hours, then the weather model ICON-2I of the Agenzia ItaliaMeteo:
 
-![The demo playing the rain of the last 24 hours](images/demo.gif)
+![The film of the next 24 hours over Italy: the newest radar frame, the nowcast, then the weather model ICON-2I hour by hour, with the day and the source of every frame under the bar](images/demo.gif)
 
 ## Example apps
 

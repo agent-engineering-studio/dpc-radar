@@ -654,7 +654,7 @@ as a measured one:
 
 ```python
 series = MergingArchive(folder).hourly_series([(15.78, 37.92)], start, end)
-series.values   # the same as hourly()
+series.values  # the same as hourly()
 series.origins  # {01:00: ["merging"], ...}: "merging", "merging_split", "radar" or "missing"
 series.share("merging_split")  # [0.0]: the part of each point's hours whose timing is imputed
 ```

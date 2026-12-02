@@ -6,6 +6,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The demo has a new interface: a dark page where the map fills the window and
+  the rain is the brightest thing on it. The layers and their switches float
+  over the map, the legend stands on its left, and the film is a bar at the
+  bottom with the frames, the source and **Live**; the card of a place sits
+  beside the map (under it on a phone), with the rain of now in large type, the
+  rare sums marked and a ring for how far the radar can be trusted. The
+  OpenStreetMap tiles are turned dark by the page; tiles given with
+  `DPC_RADAR_TILES` are shown as they are.
+
+### Removed
+
+- The demo no longer uses Bootstrap Italia: its fonts, Inter and Space Grotesk,
+  are served by the page itself.
+
 ## [0.8.0] - 2026-12-01
 
 ### Added

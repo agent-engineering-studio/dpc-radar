@@ -34,7 +34,7 @@ type Props = {
 };
 
 const zoneStyle = (zone: ZoneDay, selected: boolean): L.PathOptions => ({
-  color: selected ? "#111827" : ALERT[zone.colour],
+  color: selected ? "#ffffff" : ALERT[zone.colour],
   weight: selected ? 2.5 : zone.level ? 1.2 : 0.6,
   opacity: selected ? 1 : zone.level ? 0.9 : 0.45,
   fillColor: ALERT[zone.colour],
@@ -68,8 +68,8 @@ export default function MapView(props: Props) {
         [52, 29],
       ],
     });
-    L.control.zoom({ position: "bottomright" }).addTo(m);
-    L.control.scale({ imperial: false, position: "bottomright" }).addTo(m);
+    L.control.zoom({ position: "topright" }).addTo(m);
+    L.control.scale({ imperial: false, position: "topright" }).addTo(m);
     L.tileLayer(props.tiles.url, {
       maxZoom: 19,
       attribution:
@@ -96,9 +96,9 @@ export default function MapView(props: Props) {
       const here = L.circleMarker([props.start.lat, props.start.lon], {
         pane: "place",
         radius: 8,
-        color: "#ffffff",
+        color: "#0a0e13",
         weight: 3,
-        fillColor: "#0066cc",
+        fillColor: "#5cc8ff",
         fillOpacity: 1,
       }).addTo(m);
       if (props.start.place) {
@@ -252,13 +252,13 @@ export default function MapView(props: Props) {
         fillOpacity: 0.05,
       }).addTo(group);
     }
-    L.circleMarker(at, { pane: "pin", radius: 11, color: "#111827", weight: 2, fill: false }).addTo(group);
+    L.circleMarker(at, { pane: "pin", radius: 11, color: "#ffffff", weight: 2, fill: false }).addTo(group);
     L.circleMarker(at, {
       pane: "pin",
       radius: 3,
-      color: "#111827",
+      color: "#ffffff",
       weight: 0,
-      fillColor: "#111827",
+      fillColor: "#ffffff",
       fillOpacity: 1,
     }).addTo(group);
     return () => {
@@ -266,5 +266,7 @@ export default function MapView(props: Props) {
     };
   }, [selection]);
 
-  return <div ref={box} className="map" aria-label={t.mapLabel} />;
+  // The OpenStreetMap tiles are turned dark; tiles a host gives are shown as they are.
+  const dark = props.tiles.url.includes("tile.openstreetmap.org");
+  return <div ref={box} className={dark ? "map dark" : "map"} aria-label={t.mapLabel} />;
 }

@@ -129,7 +129,7 @@ function RainHere({ point, layer }: { point: PointData; layer: LayerKey }) {
           <Swatch colour={now.colour} />
           {now.measured ? (
             <>
-              <b>{t.mm(now.mm_h)}</b> mm/h <small>{t.rightNow}</small>
+              <b style={{ color: now.colour ?? undefined }}>{t.mm(now.mm_h)}</b> mm/h <small>{t.rightNow}</small>
             </>
           ) : (
             <span className="muted" title={t.notMeasured}>
@@ -140,7 +140,16 @@ function RainHere({ point, layer }: { point: PointData; layer: LayerKey }) {
       )}
       <ol className="tiles">
         {point.rain.map((row) => (
-          <li key={row.hours} className={String(row.hours) === layer ? "active" : undefined}>
+          <li
+            key={row.hours}
+            className={
+              (row.rarity?.return_period_years ?? 0) >= 2
+                ? "rare"
+                : String(row.hours) === layer
+                  ? "active"
+                  : undefined
+            }
+          >
             <small>{t.lastHours(row.hours)}</small>
             {row.error || !row.measured ? (
               <span className="muted" title={row.error ?? t.notMeasured}>
@@ -160,7 +169,7 @@ function RainHere({ point, layer }: { point: PointData; layer: LayerKey }) {
         .filter((row) => (row.rarity?.return_period_years ?? 0) >= 2)
         .map((row) => (
           <p key={row.hours} className="note">
-            {t.comesBack(t.mm(row.mm), row.hours)}
+            <b className="rare">{t.comesBack(t.mm(row.mm), row.hours)}</b>
             <b>
               {row.rarity!.at_least ? t.fiftyYears : t.aboutYears(Math.round(row.rarity!.return_period_years!))}
             </b>
@@ -248,12 +257,35 @@ function Zone({ zone }: { zone: PointData["zone"] }) {
   );
 }
 
+/** How much the radar sees a place, as a ring that fills up to its score. */
+function Ring({ score, good }: { score: number; good: boolean }) {
+  const length = 2 * Math.PI * 13;
+  return (
+    <svg width="36" height="36" viewBox="0 0 32 32" aria-hidden>
+      <circle cx="16" cy="16" r="13" fill="none" stroke="#233040" strokeWidth="4" />
+      <circle
+        cx="16"
+        cy="16"
+        r="13"
+        fill="none"
+        stroke={good ? "#3fd69b" : "#ffb866"}
+        strokeWidth="4"
+        strokeLinecap="round"
+        strokeDasharray={`${Math.max(0, Math.min(1, score)) * length} ${length}`}
+        transform="rotate(-90 16 16)"
+      />
+    </svg>
+  );
+}
+
 function Trust({ point }: { point: PointData }) {
   const t = useText();
   const { reliability: r, radars } = point;
   return (
     <Section title={t.trust}>
-      <p className="note">
+      <div className="trust">
+        {r.score !== null && <Ring score={r.score} good={!!r.reliable} />}
+        <p className="note">
         {r.score === null ? (
           t.outsideRadars
         ) : (
@@ -270,7 +302,8 @@ function Trust({ point }: { point: PointData }) {
             .
           </>
         )}
-      </p>
+        </p>
+      </div>
       {failed(radars) ? (
         <Wrong what={radars} />
       ) : (

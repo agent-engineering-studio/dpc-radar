@@ -58,10 +58,13 @@ The same can go in the address, to put the page inside another one:
 Coordinates outside Italy are ignored. **Back to …**, over the map, returns to
 where it opened.
 
-The page is built with [Bootstrap Italia](https://italia.github.io/bootstrap-italia/),
-the interface kit of the Italian public administration, served by the page
-itself: the only call the browser makes to someone else is for the tiles of
-the background map. What stays with whoever publishes it is in
+The page is dark, so that the rain is the brightest thing on it: the
+OpenStreetMap tiles are turned dark by the page (tiles given with
+`DPC_RADAR_TILES` are shown as they are), the layers, the legend and the film
+float over the map, and the card of a place sits beside it, under it on a
+phone. Its fonts, Inter and Space Grotesk, are served by the page itself: the
+only call the browser makes to someone else is for the tiles of the background
+map. What stays with whoever publishes it is in
 [Riuso nella PA](https://agentengineering.it/dpc-radar/riuso/).
 
 ## What is in it
@@ -89,7 +92,7 @@ browser, and **IT | EN** at the top of the panel changes it. The words are in
 | Folder | What it is |
 |---|---|
 | [`api.py`](api.py) | a small API over the library (Starlette): the rain as a picture, the zones, the storms and the radars as GeoJSON, the numbers of a point |
-| [`web/`](web) | the page (Next.js, Leaflet, Bootstrap Italia): it draws the map and asks the API, through its own `/api/*` |
+| [`web/`](web) | the page (Next.js, Leaflet): it draws the map and asks the API, through its own `/api/*` |
 
 Everything is read live from the DPC: no key, no account, nothing on disk.
 Frames are kept in memory; the newest is asked for again every two minutes,

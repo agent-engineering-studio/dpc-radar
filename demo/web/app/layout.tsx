@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
-// Bootstrap Italia, the kit of the Italian public administration: served from here, no CDN.
-import "bootstrap-italia/dist/css/bootstrap-italia.min.css";
+// The fonts are served from here, no CDN: Inter for the words, Space Grotesk for the numbers.
+import "@fontsource-variable/inter";
+import "@fontsource-variable/space-grotesk";
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
 
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
     "The demo of dpc-radar: the open radar data of the Italian Civil Protection on a map. Click anywhere to read the rain.",
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0a0e13", colorScheme: "dark" };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

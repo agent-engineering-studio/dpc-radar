@@ -25,13 +25,13 @@ description:
       pioggia di adesso e delle ultime 1, 3, 6, 12 e 24 ore, quanto è rara quella pioggia in quel
       posto, la previsione automatica delle prossime due ore, i temporali vicini, l'allerta
       ufficiale del bollettino di criticità e quanto ci si può fidare del radar in quel punto. La
-      pagina usa Bootstrap Italia, è in italiano e in inglese e si configura con variabili
+      pagina, scura e leggibile anche da telefono, è in italiano e in inglese e si configura con variabili
       d'ambiente. I numeri sono calcolati dai dati radar con codice aperto e verificato su un
       benchmark pubblico di casi noti; dove nessuno ha misurato la risposta è «non misurato», mai
       zero. Non usa dati personali e non richiede chiavi o account. Non è un sistema di allerta:
       l'allerta ufficiale resta il bollettino del Dipartimento della Protezione Civile.
     features:
-      - Mappa della pioggia in tempo reale centrata sul Comune, con Bootstrap Italia
+      - Mappa della pioggia in tempo reale centrata sul Comune
       - Pioggia di adesso e delle ultime 1, 3, 6, 12 e 24 ore in ogni punto
       - Rarità della pioggia rispetto al clima del posto (tempo di ritorno)
       - Previsione automatica delle prossime due ore e temporali vicini
@@ -52,13 +52,13 @@ description:
       the municipality, with the rain of now and of the last 1, 3, 6, 12 and 24 hours, how rare
       that rain is there, the automatic forecast of the next two hours, the storms nearby, the
       official alert of the criticality bulletin and how far the radar can be trusted at that
-      place. The page uses Bootstrap Italia, is in Italian and in English, and is set up with
+      place. The page, dark and easy to read on a phone too, is in Italian and in English, and is set up with
       environment variables. The numbers are computed from the radar data by open code, checked on
       a public benchmark of known cases; where nobody measured, the answer is "not measured", never
       zero. It uses no personal data and needs no key or account. It is not an alert system: the
       official alert stays the bulletin of the Civil Protection Department.
     features:
-      - Live rain map centred on the municipality, built with Bootstrap Italia
+      - Live rain map centred on the municipality
       - Rain of now and of the last 1, 3, 6, 12 and 24 hours at any point
       - How rare the rain is for the place (return period)
       - Automatic forecast of the next two hours and storms nearby

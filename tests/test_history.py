@@ -60,6 +60,12 @@ def test_hourly_weights_each_frame_by_the_time_it_covers(tmp_path: Path) -> None
     assert sri.last == EPOCH + timedelta(hours=8) and sri.time(1).minute == 15
     rain = sri.hourly([MELITO, WEST, FAR], EPOCH + timedelta(hours=7), EPOCH + timedelta(hours=8))
     assert rain == {EPOCH + timedelta(hours=8): [6.0, None, None]}
+    series = sri.hourly_series(
+        [MELITO, WEST, FAR], EPOCH + timedelta(hours=7), EPOCH + timedelta(hours=8)
+    )
+    assert series.values == rain
+    assert series.origins == {EPOCH + timedelta(hours=8): ["radar", "missing", "missing"]}
+    assert series.share("merging_split") == [0.0, 0.0, 0.0]  # radar only: nothing imputed
 
 
 def test_an_hour_covered_less_than_half_is_not_measured(tmp_path: Path) -> None:

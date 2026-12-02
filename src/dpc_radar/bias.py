@@ -39,7 +39,10 @@ What it does not do, and where it is 1 (no correction):
   not known there, for the same reason;
 * the «Merging» contains the radar: it is the best field there is, not an
   independent truth;
-* it describes the months it was built on (:attr:`BiasMap.built_on`). The hour
+* it describes the months it was built on (:attr:`BiasMap.built_on`, from
+  June to November 2026). :meth:`BiasMap.covers` says whether a time falls in
+  that part of the year: a winter reading is outside the fit, and a correction
+  there is an extrapolation. The hour
   of the day changes nothing (the ratio stays within 1.18-1.23); the month
   does (1.11-1.33), and the map does not follow it. It was measured on windows
   of three hours: on one hour or on an intensity it is an assumption;
@@ -57,6 +60,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, replace
+from datetime import date, datetime
 from functools import cache
 from importlib.resources import as_file, files
 from typing import Final
@@ -89,8 +93,33 @@ class BiasMap:
     factor: np.ndarray
     transform: Affine
     crs: CRS
-    #: The months of frames the map was built on.
+    #: The days of frames the map was built on, ``YYYY-MM-DD/YYYY-MM-DD``.
     built_on: str
+
+    @property
+    def season(self) -> tuple[date, date] | None:
+        """The first and the last day of the frames it was built on; ``None`` if not known."""
+        try:
+            first, last = (date.fromisoformat(part) for part in self.built_on.split("/"))
+        except ValueError:
+            return None
+        return first, last
+
+    def covers(self, time: datetime) -> bool | None:
+        """Does ``time`` fall in the part of the year the map was built on?
+
+        By day of the year, whatever the year: June 2027 is covered, January
+        2027 is not, and a correction then is outside the fit. ``None`` when
+        :attr:`built_on` does not say.
+        """
+        season = self.season
+        if season is None:
+            return None
+        first, last = ((d.month, d.day) for d in season)
+        day = (time.month, time.day)
+        if (season[1] - season[0]).days >= 365:
+            return True  # a year or more: every day is in it
+        return first <= day <= last if first <= last else day >= first or day <= last
 
     def at(self, lon: float, lat: float) -> float | None:
         """The factor at a point: 1.0 where there is nothing to correct with, ``None`` outside."""

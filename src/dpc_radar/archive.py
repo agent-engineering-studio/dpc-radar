@@ -17,6 +17,9 @@ exactly to the CUM3: the «Merging» says *how much*, the radar says *when*. If
 the radar saw nothing in a block (or missed an hour of it) and the gauges did,
 the block is split in equal parts; without CUM3, SRT1 stays as it is; without
 either, the hour is not measured (``None``), which is not the same as dry.
+:meth:`MergingArchive.hourly_series` says which of these each hour is (its
+:data:`Origin`), so that a peak spread over three hours is not read as a
+measured one.
 
 Layout: ``<folder>/<PRODUCT>/<YYYY>/<MM>/<DD>/<PRODUCT>_<YYYYMMDDhhmm>.tif``,
 plus ``<folder>/<PRODUCT>/absent.txt`` with the frames the DPC no longer keeps.
@@ -38,7 +41,7 @@ from collections import OrderedDict
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Final
+from typing import Final, Literal, get_args
 
 import httpx
 
@@ -56,6 +59,17 @@ _RADAR_DRY_MM = 0.1
 #: Before this age a 403 is a frame not published yet, not one that is gone.
 ABSENT_AFTER: Final = timedelta(days=7)
 _ABSENT_FILES = ("absent.txt", "assenti.txt")  # the second: archives older than the library
+
+#: Where the rain of one hour comes from:
+#:
+#: * ``merging``: the «Merging» total of its block, shared out as the radar saw it;
+#: * ``merging_split``: the «Merging» total split in equal parts, because the
+#:   radar saw nothing in the block or missed an hour of it. The amount is
+#:   measured, *when* it fell is not: a peak here is spread, not measured;
+#: * ``radar``: the radar alone (SRT1), there was no «Merging» for the block;
+#: * ``missing``: neither; the value is ``None``.
+Origin = Literal["merging", "merging_split", "radar", "missing"]
+ORIGINS: Final[tuple[Origin, ...]] = get_args(Origin)
 
 
 def path(folder: Path, product: str, time: datetime) -> Path:
@@ -223,8 +237,18 @@ class MergingArchive:
     def hourly(
         self, points: list[tuple[float, float]], start: datetime, end: datetime
     ) -> dict[datetime, list[float | None]]:
-        """Rain of every hour ``(h-1, h]`` in ``(start, end]``, per lon/lat point (mm)."""
-        out: dict[datetime, list[float | None]] = {}
+        """Rain of every hour ``(h-1, h]`` in ``(start, end]``, per lon/lat point (mm).
+
+        The values of :meth:`hourly_series`, without where they come from.
+        """
+        return self.hourly_series(points, start, end).values
+
+    def hourly_series(
+        self, points: list[tuple[float, float]], start: datetime, end: datetime
+    ) -> HourlySeries:
+        """Rain of every hour ``(h-1, h]`` in ``(start, end]``, per point, and its origin."""
+        values: dict[datetime, list[float | None]] = {}
+        origins: dict[datetime, list[Origin]] = {}
         first = start.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
         for block_end in times("CUM3", first, end + timedelta(hours=2)):
             hours = [block_end - timedelta(hours=k) for k in (2, 1, 0)]
@@ -232,11 +256,35 @@ class MergingArchive:
             radar = [self._sample("SRT1", h, points) for h in hours]
             for j, h in enumerate(hours):
                 if start < h <= end:
-                    out[h] = [
-                        split_block(merging[k], [r[k] for r in radar], j)
-                        for k in range(len(points))
+                    parts = [
+                        _split(merging[k], [r[k] for r in radar], j) for k in range(len(points))
                     ]
-        return out
+                    values[h] = [value for value, _ in parts]
+                    origins[h] = [origin for _, origin in parts]
+        return HourlySeries(values, origins)
+
+
+@dataclass(frozen=True)
+class HourlySeries:
+    """Hourly rain per point (mm, ``None`` not measured) and where each value comes from.
+
+    ``values`` and ``origins`` have the same hours and, for each hour, one
+    entry per point, in the order of the points asked.
+    """
+
+    values: dict[datetime, list[float | None]]
+    origins: dict[datetime, list[Origin]]
+
+    def share(self, origin: Origin) -> list[float]:
+        """The share of the hours of each point that have this origin (0-1).
+
+        ``share("merging_split")`` is the part of a series whose timing is
+        imputed, not measured. Empty when the series has no hour.
+        """
+        hours = list(self.origins.values())
+        if not hours:
+            return []
+        return [sum(h[k] == origin for h in hours) / len(hours) for k in range(len(hours[0]))]
 
 
 def split_block(merging: float | None, radar: list[float | None], j: int) -> float | None:
@@ -244,25 +292,38 @@ def split_block(merging: float | None, radar: list[float | None], j: int) -> flo
 
     ``radar`` holds the SRT1 rain of each hour of the block. The «Merging» says
     how much, the radar says when; if the radar saw nothing, or missed an hour,
-    the total is split in equal parts.
+    the total is split in equal parts. :func:`block_origin` says which.
     """
+    return _split(merging, radar, j)[0]
+
+
+def block_origin(merging: float | None, radar: list[float | None], j: int) -> Origin:
+    """Where the value :func:`split_block` gives for hour ``j`` comes from."""
+    return _split(merging, radar, j)[1]
+
+
+def _split(merging: float | None, radar: list[float | None], j: int) -> tuple[float | None, Origin]:
     if merging is None:
-        return radar[j]
+        return radar[j], "missing" if radar[j] is None else "radar"
     measured = [r for r in radar if r is not None]
     total = sum(max(r, 0.0) for r in measured)
     if total < _RADAR_DRY_MM or len(measured) < len(radar):
-        return merging / len(radar)
+        return merging / len(radar), "merging_split"
     r = radar[j]
     assert r is not None  # every hour was measured
-    return merging * max(r, 0.0) / total
+    return merging * max(r, 0.0) / total, "merging"
 
 
 __all__ = [
     "ABSENT_AFTER",
+    "ORIGINS",
     "STEPS",
     "ArchiveReport",
+    "HourlySeries",
     "MergingArchive",
+    "Origin",
     "archive",
+    "block_origin",
     "path",
     "split_block",
     "times",

@@ -52,7 +52,7 @@ import httpx
 import numpy as np
 from rasterio.warp import transform as warp_points
 
-from dpc_radar.archive import ArchiveReport
+from dpc_radar.archive import ArchiveReport, HourlySeries, Origin
 from dpc_radar.errors import DpcRadarError
 from dpc_radar.local import history_directory
 
@@ -240,6 +240,20 @@ class SriHistory:
                 float(s / c) if c >= 30 else None for s, c in zip(total, cov, strict=True)
             ]
         return out
+
+    def hourly_series(
+        self, points: list[tuple[float, float]], start: datetime, end: datetime
+    ) -> HourlySeries:
+        """:meth:`hourly` with the origin of each value: ``radar``, or ``missing`` for ``None``.
+
+        The history is radar only: nothing in it is imputed. The same signature
+        as :meth:`dpc_radar.archive.MergingArchive.hourly_series`.
+        """
+        values = self.hourly(points, start, end)
+        origins: dict[datetime, list[Origin]] = {
+            hour: ["missing" if v is None else "radar" for v in row] for hour, row in values.items()
+        }
+        return HourlySeries(values, origins)
 
 
 #: The IT-DPC-SRI store on ECMWF's object store: the same Zarr as on Zenodo, file by file.

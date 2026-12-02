@@ -75,7 +75,8 @@ export default function MapView(props: Props) {
       maxZoom: 19,
       attribution:
         `${props.tiles.attribution} · ` +
-        '<a href="https://www.protezionecivile.gov.it/">Dipartimento della Protezione Civile</a>, CC BY-SA 4.0',
+        '<a href="https://www.protezionecivile.gov.it/">Dipartimento della Protezione Civile</a>, CC BY-SA 4.0 · ' +
+        '<a href="https://www.agenziaitaliameteo.it/">Agenzia ItaliaMeteo</a> (ICON-2I), CC BY 4.0',
     }).addTo(m);
     // One pane a layer, so that the rain stays under the shapes one clicks on.
     for (const [name, z] of [

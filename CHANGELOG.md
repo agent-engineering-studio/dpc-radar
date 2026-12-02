@@ -15,12 +15,14 @@ All notable changes to this project are documented here. The format follows
   Gioia del Colle). A place given opens at zoom 9 instead of 11, so the
   storms coming towards it are in the picture, and its name shows when the
   mouse is over its marker instead of always covering the map.
-- The film of the rain of now goes on after the newest frame with the nowcast
-  of the next two hours, striped and marked as forecast: two hours observed,
-  "now", two hours forecast. The times carry their day. The other layers,
-  sums of past rain, stay observed only. The API gives the forecast frames
-  in `/api/film/now` (`forecast: true`, and `now`) and draws them at
-  `/api/forecast.png?lead=<minutes>`.
+- The film at the bottom is the rain of the next 24 hours, from now, whatever
+  layer the map shows: the newest radar frame, the nowcast every ten minutes
+  up to two hours, then the weather model ICON-2I of the Agenzia ItaliaMeteo
+  hour by hour (open data, CC BY 4.0, from MeteoHub: `demo/icon2i.py`
+  downloads one `TOT_PREC` file a run into `$DATA_ROOT/icon2i`). Every time
+  carries its day, every frame its source. The buttons at the top, the rain
+  already fallen, wait for Pause while the film plays. API: `/api/film`,
+  `/api/forecast.png?lead=<minutes>`, `/api/model.png?t=<hour>`.
 
 ### Fixed
 

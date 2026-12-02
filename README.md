@@ -392,7 +392,7 @@ make ui                  # the rain map, on http://localhost:3000
 ```
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/agent-engineering-studio/dpc-radar/main/docs/images/demo.png" alt="The rain map: a dark page with the whole of Italy and the rain of the last 24 hours, the layers and the legend floating over the map, the film at the bottom with its dated times, and beside it how to read the rain at a place" width="100%">
+  <img src="https://raw.githubusercontent.com/agent-engineering-studio/dpc-radar/main/docs/images/demo.png" alt="The rain map: a dark page with the whole of Italy and the rain of the last 24 hours, the layers and the legend floating over the map, the film of the next 24 hours at the bottom, and beside it how to read the rain at a place" width="100%">
 </p>
 
 The [rain map](https://github.com/agent-engineering-studio/dpc-radar/tree/main/demo) is a UI
@@ -402,15 +402,19 @@ hours on OpenStreetMap, the layers and the legend floating over the map, the
 mouse wheel to zoom, and beside it the card of a place. With no place given
 it opens on the whole of Italy.
 
-The film at the bottom, **Play**, runs through time with the day on every
-time. On the rain of now it is two hours observed, **now**, then two hours of
-forecast, striped and marked *Forecast*: the newest frame moved the way the
-rain is moving (the library's [nowcast](#the-rain-of-the-next-two-hours)),
-so the storms born later are not in it. On the sums of 1 to 24 hours, rain
-already fallen, it is observed only.
+The buttons at the top choose the rain already fallen: now, or the last 1 to
+24 hours. The film at the bottom, **Play**, is the rain to come: from **now**
+to 24 hours ahead, with the day on every time. The first frame is the newest
+radar frame; up to two hours it is the library's
+[nowcast](#the-rain-of-the-next-two-hours) (striped), that frame moved the way
+the rain is moving; after that it is the weather model
+[ICON-2I](https://dati.agenziaitaliameteo.it/dataset/previsioni-meteorologiche-modello-icon-2i)
+of the Agenzia ItaliaMeteo, hour by hour (dotted), 2.2 km over Italy, open
+data (CC BY 4.0) downloaded from MeteoHub once a run, twice a day. While the
+film plays the buttons at the top wait for **Pause**.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/agent-engineering-studio/dpc-radar/main/docs/images/demo.gif" alt="The film of the last 24 hours over eastern Sicily, one frame every thirty minutes, with its day and time under the bar" width="720">
+  <img src="https://raw.githubusercontent.com/agent-engineering-studio/dpc-radar/main/docs/images/demo.gif" alt="The film of the next 24 hours over Italy: the newest radar frame, the nowcast, then the weather model ICON-2I hour by hour, with the day and the source of every frame under the bar" width="720">
 </p>
 
 It is made for the site of a municipality. Give it the coordinates and the
@@ -423,7 +427,7 @@ the whole of Italy.
 first.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/agent-engineering-studio/dpc-radar/main/docs/images/demo-comune.png" alt="The page opened on the Comune di Siracusa: its name in the header, a marker on the town, the alert zone around it and the card with the rain there, in Italian" width="100%">
+  <img src="https://raw.githubusercontent.com/agent-engineering-studio/dpc-radar/main/docs/images/demo-comune.png" alt="The page opened on the Comune di Siracusa: its name in the header, a marker on the town, the alert zone around it the rain of the last 24 hours, and the card with the rain there" width="100%">
 </p>
 
 Click anything and a card says what the library knows about it, with the

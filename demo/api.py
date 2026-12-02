@@ -11,7 +11,9 @@ is an alert service.
     /api/health            is it up
     /api/layer/{key}       the newest frame of «now», 1, 3, 6, 12 or 24 hours
     /api/rain/{key}.png    that frame as a picture, in the projection of the map
-    /api/film/{key}        the frames before it, for the map to play: /api/rain/{key}.png?t=
+    /api/film              the next 24 hours, for the map to play: the newest radar frame,
+                           the nowcast to +2 h (/api/forecast.png), then the weather
+                           model ICON-2I hour by hour (/api/model.png)
     /api/zones             the alert zones of the newest bulletin, as GeoJSON
     /api/storms            the storms on the newest frame, as GeoJSON
     /api/radars            the radars, and which are on, as GeoJSON
@@ -29,12 +31,14 @@ from collections import OrderedDict, defaultdict
 from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, replace
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 import httpx
 import numpy as np
 from affine import Affine
+from icon2i import CREDIT as MODEL_CREDIT
+from icon2i import Icon2i, hour_of_rain, run_of
 from rasterio.features import geometry_mask, shapes
 from rasterio.io import MemoryFile
 from rasterio.warp import Resampling, reproject, transform_geom
@@ -83,8 +87,11 @@ CHANCE_MM, CHANCE_MINUTES = 5.0, 60
 HOUR = timedelta(hours=1)
 #: The film of a layer: how many frames, and the least time between two of them.
 FILM_FRAMES, FILM_STEP = 13, timedelta(minutes=10)
-#: After the newest frame of the rain of now, the film goes on with the nowcast: this far.
+#: The film: from the newest radar frame, the nowcast this far, then the model up to FILM_END.
 FILM_AHEAD = timedelta(minutes=120)
+FILM_END = timedelta(hours=24)
+#: How often MeteoHub is asked for a new run of the model (it makes two a day).
+MODEL_CHECK_S = 1800
 
 _R = 6378137.0
 _BASELINE = 6  # frames of five minutes: the half hour the motion is measured on
@@ -154,6 +161,7 @@ class Radar:
         self._frames: OrderedDict[tuple[str, datetime], RainGrid] = OrderedDict()
         self._pictures: OrderedDict[tuple[str, datetime], bytes] = OrderedDict()
         self._forecasts: OrderedDict[tuple[datetime, timedelta], bytes] = OrderedDict()
+        self.model = Icon2i(httpx.AsyncClient(follow_redirects=True))
 
     async def last(self, name: str) -> LastProduct:
         last = await self.cache.get(f"last {name}", lambda: self.client.last_product(name), ttl=30)
@@ -284,6 +292,32 @@ class Radar:
             return self._forecasts[key]
 
         return await self.cache.get(f"forecast {step.issued.isoformat()} {lead}", draw, ttl=0)
+
+    async def model_file(self) -> Any:
+        """The newest run of ICON-2I on disk (a path), or ``None``; MeteoHub asked every 30 min."""
+
+        async def find() -> Any:
+            try:
+                return await self.model.newest()
+            except (httpx.HTTPError, OSError) as exc:
+                return f"the model is not reachable right now ({exc})"
+
+        found = await self.cache.get("model", find, ttl=MODEL_CHECK_S)
+        return None if isinstance(found, str) else found
+
+    async def model_picture(self, time: datetime) -> bytes | None:
+        """The rain of the hour that ends at ``time``, from the newest run, as a picture."""
+        file = await self.model_file()
+        if file is None:
+            return None
+
+        async def draw() -> bytes | None:
+            hour = await asyncio.to_thread(hour_of_rain, file, time)
+            if hour is None:
+                return None
+            return await asyncio.to_thread(paint, hour.data, hour.transform, hour.crs, MM_H)
+
+        return await self.cache.get(f"model {file.name} {time.isoformat()}", draw, ttl=0)
 
     async def bulletin(self) -> bulletins.Bulletin:
         """The newest bulletin; GitHub allows 60 unsigned calls an hour, so it is kept."""
@@ -485,37 +519,70 @@ async def layer(radar: Radar, request: Request) -> dict[str, Any]:
 
 
 async def film(radar: Radar, request: Request) -> dict[str, Any]:
-    """What the map plays, the oldest first: the frames up to the newest one, then for the
-    rain of now the nowcast of the next two hours (``forecast``: true)."""
-    key = request.path_params["key"]
-    newest = (await radar.frame(_layer(key))).grid
-    step = max(newest.product.period, FILM_STEP)
-    times = [stamp(newest.time - step * k) for k in range(FILM_FRAMES - 1, -1, -1)]
-    frames = [{"time": t, "image": f"/api/rain/{key}.png?t={t}", "forecast": False} for t in times]
-    if newest.product.hours is None:  # an intensity: it can be moved ahead
-        try:
-            issued = (await radar.ahead()).chance.issued
-        except DpcRadarError:  # too few frames to measure the motion: no forecast
-            issued = None
-        if issued == newest.time:
-            leads = [step * k for k in range(1, FILM_AHEAD // step + 1)]
-            frames += [
+    """What the map plays: the next 24 hours, from now.
+
+    The newest radar frame (``radar``), the nowcast every ten minutes up to two
+    hours (``nowcast``), then the rain of each hour from the weather model
+    ICON-2I (``model``) up to 24 hours. Whatever layer the map shows: the
+    layers are the rain already fallen, the film is the rain to come.
+    """
+    newest = (await radar.frame("SRI")).grid
+    now = newest.time
+    frames: list[dict[str, Any]] = [
+        {"time": stamp(now), "image": f"/api/rain/now.png?t={stamp(now)}", "source": "radar"}
+    ]
+    try:
+        issued = (await radar.ahead()).chance.issued
+    except DpcRadarError:  # too few frames to measure the motion: no nowcast
+        issued = None
+    if issued == now:
+        step = FILM_STEP
+        for k in range(1, FILM_AHEAD // step + 1):
+            frames.append(
                 {
-                    "time": stamp(issued + lead),
-                    "image": f"/api/forecast.png?lead={lead // timedelta(minutes=1)}"
-                    f"&t={stamp(issued)}",
-                    "forecast": True,
+                    "time": stamp(now + step * k),
+                    "image": f"/api/forecast.png?lead={step * k // timedelta(minutes=1)}"
+                    f"&t={stamp(now)}",
+                    "source": "nowcast",
                 }
-                for lead in leads
-            ]
+            )
+    model = None
+    file = await radar.model_file()
+    if file is not None:
+        run = run_of(file)
+        last = run + timedelta(hours=72)
+        hour = (now + FILM_AHEAD).replace(minute=0, second=0, microsecond=0) + HOUR
+        while hour <= min(now + FILM_END, last):
+            frames.append(
+                {"time": stamp(hour), "image": f"/api/model.png?t={stamp(hour)}", "source": "model"}
+            )
+            hour += HOUR
+        model = {"name": "ICON-2I", "run": stamp(run), "credit": MODEL_CREDIT}
+    for one in frames:
+        one["forecast"] = one["source"] != "radar"
     return {
-        "key": key,
+        "key": "ahead",
         "product": newest.product.name,
-        "step_minutes": step // timedelta(minutes=1),
-        "now": stamp(newest.time),
+        "now": stamp(now),
         "frames": frames,
-        "python": f'await RadarClient().at("{newest.product.name}", time)',
+        "model": model,
+        "legend": [{"from": s_, "colour": c} for s_, c in zip(MM_H, COLOURS, strict=True)],
+        "python": "nowcast(frames) · dpc_radar; then ICON-2I (demo/icon2i.py)",
     }
+
+
+async def model_rain(radar: Radar, request: Request) -> Response:
+    """The rain of one hour of the model, ``t`` being its end (a full hour, UTC)."""
+    try:
+        time = datetime.fromisoformat(request.query_params.get("t", ""))
+    except ValueError:
+        raise DpcRadarError("a time is YYYY-MM-DDTHH:MMZ") from None
+    if time.tzinfo is None:
+        raise DpcRadarError("a time is YYYY-MM-DDTHH:MMZ")
+    found = await radar.model_picture(time.astimezone(UTC))
+    if found is None:
+        return Response(status_code=404)
+    return Response(found, media_type="image/png", headers={"Cache-Control": "max-age=1800"})
 
 
 async def forecast(radar: Radar, request: Request) -> Response:
@@ -817,11 +884,15 @@ async def lifespan(app: Starlette) -> AsyncIterator[None]:
     radar = app.state.radar = Radar()
     # Read ahead what the first click would wait for.
     ready = asyncio.create_task(_part(radar.ahead()))
+    # The model is 80 MB a run: fetched once at the start, then kept on disk.
+    model = asyncio.create_task(radar.model_file())
     try:
         yield
     finally:
         ready.cancel()
+        model.cancel()
         await radar.client.aclose()
+        await radar.model.client.aclose()
 
 
 app = Starlette(
@@ -830,7 +901,9 @@ app = Starlette(
     routes=[
         route("/api/health", health),
         route("/api/layer/{key}", layer),
+        route("/api/film", film),
         route("/api/film/{key}", film),
+        route("/api/model.png", model_rain),
         route("/api/rain/{key}.png", rain),
         route("/api/forecast.png", forecast),
         route("/api/zones", zones),

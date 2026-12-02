@@ -108,7 +108,7 @@ export default function Demo({ start, tiles }: { start: Start; tiles: Tiles }) {
   const [selection, setSelection] = useState<Selection | null>(place);
   const [home, setHome] = useState(0);
   const [, tick] = useState(0);
-  // The film of the layer: null is the live map, a number the frame shown.
+  // The film of the next 24 hours: null is the live map, a number the frame shown.
   const [frame, setFrame] = useState<number | null>(start.frame);
   const [playing, setPlaying] = useState(false);
   const loaded = useRef(new Set<string>());
@@ -116,8 +116,8 @@ export default function Demo({ start, tiles }: { start: Start; tiles: Tiles }) {
   const [arrived, setArrived] = useState(0);
 
   const layer = useLive<Layer>(`/api/layer/${key}`);
-  const film = good(useLive<Film>(`/api/film/${key}`));
-  const frames = film?.key === key ? film.frames : null;
+  const film = good(useLive<Film>("/api/film"));
+  const frames = film?.frames ?? null;
   const filming = frame !== null;
   const zones = useLive<Collection<ZoneDay>>("/api/zones");
   const storms = useLive<Collection<StormProps>>("/api/storms");
@@ -206,11 +206,14 @@ export default function Demo({ start, tiles }: { start: Start; tiles: Tiles }) {
     setHome((n) => n + 1);
   };
 
-  // The newest frame observed: after it the film is a forecast. The live map shows it.
-  const nowAt = frames ? (frames.some((f) => f.forecast) ? frames.findIndex((f) => f.forecast) - 1 : frames.length - 1) : null;
-  const current = frames && frame !== null ? Math.min(frame, frames.length - 1) : nowAt;
+  // The film starts at now: the newest radar frame, then the nowcast, then the model.
+  const current = frames && frame !== null ? Math.min(frame, frames.length - 1) : frames ? 0 : null;
   const shownTime = still?.time ?? drawn?.time ?? null;
   const foreseen = still?.forecast === true;
+  // While the film is on the map, its legend: the rain of a moment, in mm/h.
+  const legend = filming && film ? film.legend : drawn?.legend;
+  const sourceOf = (one: { source: string }) =>
+    one.source === "model" && film?.model ? t.modelSource(film.model.name, film.model.run) : t.filmSource[one.source];
 
   return (
     <LangContext.Provider value={t}>
@@ -276,10 +279,13 @@ export default function Demo({ start, tiles }: { start: Start; tiles: Tiles }) {
                   type="button"
                   role="radio"
                   aria-checked={key === one}
-                  title={t.layers[one][1]}
+                  // While the film plays the layer stays the same: Pause frees the buttons.
+                  disabled={playing}
+                  title={playing ? t.pauseFirst : t.layers[one][1]}
                   onClick={() => {
                     setKey(one);
-                    if (frame !== null) setFrame(0);
+                    // A layer is the rain already fallen: choosing one leaves the film.
+                    setFrame(null);
                   }}
                 >
                   {t.layers[one][0]}
@@ -294,6 +300,8 @@ export default function Demo({ start, tiles }: { start: Start; tiles: Tiles }) {
                   className="chip"
                   data-layer={one}
                   aria-pressed={shown[one]}
+                  disabled={playing}
+                  title={playing ? t.pauseFirst : undefined}
                   onClick={() => setShown({ ...shown, [one]: !shown[one] })}
                 >
                   <span className="mark" aria-hidden />
@@ -317,10 +325,10 @@ export default function Demo({ start, tiles }: { start: Start; tiles: Tiles }) {
           {drawn && (
             <div className="float glass legend">
               <h2>
-                {t.layers[drawn.key][1]} <small>{drawn.unit}</small>
+                {filming ? t.filmLegend : t.layers[drawn.key][1]} <small>{filming ? "mm/h" : drawn.unit}</small>
               </h2>
               <ol>
-                {drawn.legend.map((step) => (
+                {(legend ?? []).map((step) => (
                   <li key={step.from}>
                     <i style={{ background: step.colour }} />
                     {step.from.toLocaleString(t.locale)}
@@ -365,8 +373,8 @@ export default function Demo({ start, tiles }: { start: Start; tiles: Tiles }) {
                             data-ready={loaded.current.has(one.image)}
                             data-missing={missing.current.has(one.image)}
                             data-now={k === current}
-                            data-forecast={one.forecast === true}
-                            data-edge={k === (nowAt ?? -1) + 1 && one.forecast === true}
+                            data-source={one.source}
+                            data-edge={k > 0 && frames[k - 1].source !== one.source}
                           />
                         ))}
                       </div>
@@ -382,20 +390,13 @@ export default function Demo({ start, tiles }: { start: Start; tiles: Tiles }) {
                         }}
                       />
                       <div className="times">
-                        <span>{t.dayClock(frames[0].time)}</span>
-                        {nowAt !== null && nowAt < frames.length - 1 && (
-                          <span className="now-mark">
-                            {t.nowMark} {clock(frames[nowAt].time)}
-                          </span>
-                        )}
-                        <span>{clock(frames[frames.length - 1].time)}</span>
+                        <span className="now-mark">
+                          {t.nowMark} · {t.dayClock(frames[0].time)}
+                        </span>
+                        <span>{t.dayClock(frames[frames.length - 1].time)}</span>
                       </div>
-                      <div
-                        className="at"
-                        data-forecast={frames[current].forecast === true}
-                        title={frames[current].forecast ? t.forecastNote : undefined}
-                      >
-                        <b>{frames[current].forecast ? t.forecast : t.observed}</b> · {t.dayClock(frames[current].time)}
+                      <div className="at" data-source={frames[current].source} title={t.filmNote[frames[current].source]}>
+                        <b>{sourceOf(frames[current])}</b> · {t.dayClock(frames[current].time)}
                       </div>
                     </>
                   ) : (
@@ -404,9 +405,13 @@ export default function Demo({ start, tiles }: { start: Start; tiles: Tiles }) {
                 </div>
                 <div
                   className="source"
-                  title={t.frameTitle(drawn.product, drawn.time, t.source(drawn.source), drawn.quality.verdict)}
+                  title={
+                    filming && film?.model
+                      ? film.model.credit
+                      : t.frameTitle(drawn.product, drawn.time, t.source(drawn.source), drawn.quality.verdict)
+                  }
                 >
-                  <span>{t.source(drawn.source)}</span>
+                  <span>{filming && still ? sourceOf(still) : t.source(drawn.source)}</span>
                 </div>
                 <button type="button" className="live" onClick={live} title={t.liveTitle} aria-pressed={!filming}>
                   {t.live}

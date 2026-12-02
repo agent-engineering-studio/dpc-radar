@@ -589,17 +589,25 @@ h3 {
   background: var(--accent);
 }
 
-/* The forecast: lighter and striped, after a gap that is "now". */
-.frames span[data-forecast="true"] {
+/* The film: the radar frame, the nowcast striped, the model dotted; a gap where the source changes. */
+.frames span[data-source="nowcast"] {
   background: repeating-linear-gradient(135deg, #2a3746 0 3px, transparent 3px 6px);
 }
 
-.frames span[data-forecast="true"][data-ready="true"] {
+.frames span[data-source="nowcast"][data-ready="true"] {
   background: repeating-linear-gradient(135deg, #4a5d72 0 3px, #2a3746 3px 6px);
 }
 
-.frames span[data-forecast="true"][data-now="true"] {
-  background: repeating-linear-gradient(135deg, var(--accent) 0 3px, #2a3746 3px 6px);
+.frames span[data-source="model"] {
+  background: radial-gradient(circle, #2a3746 1px, transparent 1.5px) 0 0 / 4px 4px;
+}
+
+.frames span[data-source="model"][data-ready="true"] {
+  background: radial-gradient(circle, #5a6e84 1.2px, #22303d 1.5px) 0 0 / 4px 4px;
+}
+
+.frames span[data-source][data-now="true"] {
+  background: var(--accent);
 }
 
 .frames span[data-edge="true"] {
@@ -621,8 +629,18 @@ h3 {
   font-weight: 600;
 }
 
-.at[data-forecast="true"] b {
+.at[data-source="nowcast"] b {
   color: #f2c200;
+}
+
+.at[data-source="model"] b {
+  color: #f0a35c;
+}
+
+/* While the film plays, the layers and the switches wait for Pause. */
+.controls button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .reel input {

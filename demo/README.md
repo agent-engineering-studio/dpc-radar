@@ -5,16 +5,23 @@ body: it opens on the place you give it, or on the whole of Italy. Click a point
 zone, a storm or a radar, and a card shows what dpc-radar knows about it. It is here to show the library at work, and to be copied from: every card
 has the lines of Python that give it.
 
-![The rain map: a dark page with the whole of Italy and the rain of the last 24 hours, the layers and the legend floating over the map, the film at the bottom with its dated times, and beside it how to read the rain at a place](../docs/images/demo.png)
+![The rain map: a dark page with the whole of Italy and the rain of the last 24 hours, the layers and the legend floating over the map, the film of the next 24 hours at the bottom, and beside it how to read the rain at a place](../docs/images/demo.png)
 
-**Play**, at the bottom, runs through time, with the day on every time. On the
-rain rate it is the last two hours, one frame every ten minutes, then **now**,
-then the forecast of the next two hours, striped and marked *Forecast* (the
-nowcast: the newest frame moved along its motion). On the sums, one frame
-every thirty minutes, observed only. The slider stops on a frame; **Live**
-goes back to the newest one. The mouse wheel zooms the map.
+The buttons at the top choose the rain already fallen (now, or the last 1 to
+24 hours). **Play**, at the bottom, is the rain to come, from now to 24 hours
+ahead, with the day on every time: the newest radar frame, the nowcast every
+ten minutes up to two hours (striped), then the weather model ICON-2I of the
+Agenzia ItaliaMeteo hour by hour (dotted). While it plays the buttons at the
+top wait for Pause. The slider stops on a frame; **Live** goes back to the
+map of the layer. The mouse wheel zooms the map.
 
-![The film of the last 24 hours over eastern Sicily, one frame every thirty minutes, with its day and time under the bar](../docs/images/demo.gif)
+The model comes from [MeteoHub](https://meteohub.agenziaitaliameteo.it/nwp/ICON-2I_SURFACE_PRESSURE_LEVELS/)
+(open data, CC BY 4.0, no key): one file of about 80 MB a run, `TOT_PREC`,
+downloaded by `demo/icon2i.py` into `$DATA_ROOT/icon2i` and checked for a new
+run every 30 minutes. The rain of an hour is the difference of two of its
+totals.
+
+![The film of the next 24 hours over Italy: the newest radar frame, the nowcast, then the weather model ICON-2I hour by hour, with the day and the source of every frame under the bar](../docs/images/demo.gif)
 
 ## Run it
 

@@ -27,10 +27,12 @@ compare passandoci sopra con il mouse) e la scheda di quel punto già aperta:
 
 Senza coordinate la mappa si apre sull'Italia intera.
 
-In basso, **Play** scorre il tempo, con il giorno accanto a ogni ora: per
-la pioggia di adesso le ultime due ore osservate, poi «adesso», poi le
-prossime due ore previste, tratteggiate e segnate come *Previsto*. Per le
-piogge delle ultime ore, già cadute, solo l'osservato.
+I pulsanti in alto scelgono la pioggia già caduta: adesso, o le ultime 1-24
+ore. In basso, **Play** mostra la pioggia che verrà, da adesso a 24 ore dopo,
+con il giorno accanto a ogni ora: l'ultima immagine radar, la sua previsione
+(nowcast) fino a due ore, tratteggiata, poi il modello meteorologico ICON-2I
+dell'Agenzia ItaliaMeteo ora per ora, a puntini (dati aperti, CC BY 4.0).
+Mentre la riproduzione è in corso i pulsanti in alto aspettano la pausa.
 
 ```bash
 cp .env.example .env

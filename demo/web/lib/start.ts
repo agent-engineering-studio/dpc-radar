@@ -13,7 +13,7 @@ export type Start = {
   given: boolean;
   /** What the map shows when it opens: the rain of now, or of the last hours. */
   layer: LayerKey;
-  /** One of the older frames of the film, 0 the oldest; null is the live map. */
+  /** One frame of the film of the next 24 hours, 0 being now; null is the live map. */
   frame: number | null;
 };
 
@@ -22,7 +22,7 @@ const LAYERS: LayerKey[] = ["now", "1", "3", "6", "12", "24"];
 /** The layer and the frame asked for: the first valid one, whoever gave the coordinates. */
 function view(sources: Asked[]): Pick<Start, "layer" | "frame"> {
   const layer = sources.map((one) => one.layer?.trim()).find((one) => LAYERS.includes(one as LayerKey));
-  const frame = sources.map((one) => number(one.frame)).find((one) => one !== null && one >= 0 && one <= 12);
+  const frame = sources.map((one) => number(one.frame)).find((one) => one !== null && one >= 0 && one <= 40);
   return { layer: (layer as LayerKey) ?? "now", frame: frame === undefined || frame === null ? null : Math.round(frame) };
 }
 

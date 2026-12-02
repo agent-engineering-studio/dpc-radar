@@ -14,7 +14,15 @@ import numpy as np
 import pytest
 
 from dpc_radar import RadarClient
-from dpc_radar.archive import MergingArchive, archive, path, split_block, times
+from dpc_radar.archive import (
+    HourlySeries,
+    MergingArchive,
+    archive,
+    block_origin,
+    path,
+    split_block,
+    times,
+)
 from tests.conftest import LONLAT, METRES, TMERC, tiff
 
 NOW = datetime(2026, 11, 4, 12, tzinfo=UTC)
@@ -293,6 +301,32 @@ def test_hourly_splits_the_merging_like_the_radar(tmp_path: Path) -> None:
     assert sorted(rain) == [block.replace(hour=h) for h in (4, 5, 6)]
     assert [rain[block.replace(hour=h)][0] for h in (4, 5, 6)] == [10.0, 10.0, 10.0]
     assert [rain[block.replace(hour=h)][1] for h in (4, 5, 6)] == [1.0, 2.0, 3.0]
+    series = store.hourly_series([point, radar_point], block - timedelta(hours=3), block)
+    assert series.values == rain
+    # The first point: the radar saw nothing there, the timing is imputed.
+    assert {o[0] for o in series.origins.values()} == {"merging_split"}
+    assert {o[1] for o in series.origins.values()} == {"radar"}
+    assert series.share("merging_split") == [1.0, 0.0]
+    assert series.share("radar") == [0.0, 1.0]
+
+
+def test_hourly_series_says_which_hours_are_not_measured(tmp_path: Path) -> None:
+    block = datetime(2026, 10, 10, 6, tzinfo=UTC)
+    _put(tmp_path, "SRT1", block.replace(hour=5), 2.0)  # one hour of three, no CUM3
+    series = MergingArchive(tmp_path).hourly_series(
+        [(12.5, 42.0)], block - timedelta(hours=3), block
+    )
+    assert [series.values[block.replace(hour=h)] for h in (4, 5, 6)] == [[None], [2.0], [None]]
+    assert [series.origins[block.replace(hour=h)] for h in (4, 5, 6)] == [
+        ["missing"],
+        ["radar"],
+        ["missing"],
+    ]
+    assert series.share("missing") == [2 / 3]
+
+
+def test_an_empty_series_has_no_share() -> None:
+    assert HourlySeries({}, {}).share("merging_split") == []
 
 
 def test_hourly_with_both_products_on_the_same_point(tmp_path: Path) -> None:
@@ -308,17 +342,18 @@ def test_hourly_with_both_products_on_the_same_point(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    ("merging", "radar", "j", "expected"),
+    ("merging", "radar", "j", "expected", "origin"),
     [
-        (30.0, [1.0, 2.0, 3.0], 2, 15.0),  # the radar says when
-        (30.0, [0.0, 0.0, 0.0], 0, 10.0),  # the radar saw nothing: equal parts
-        (30.0, [1.0, None, 3.0], 0, 10.0),  # the radar missed an hour: equal parts
-        (None, [1.0, 2.0, 3.0], 1, 2.0),  # no «Merging»: the radar
-        (None, [1.0, None, 3.0], 1, None),  # neither: not measured
-        (30.0, [-1.0, 2.0, 2.0], 0, 0.0),  # a negative radar value counts as zero
+        (30.0, [1.0, 2.0, 3.0], 2, 15.0, "merging"),  # the radar says when
+        (30.0, [0.0, 0.0, 0.0], 0, 10.0, "merging_split"),  # the radar saw nothing: equal parts
+        (30.0, [1.0, None, 3.0], 0, 10.0, "merging_split"),  # the radar missed an hour
+        (None, [1.0, 2.0, 3.0], 1, 2.0, "radar"),  # no «Merging»: the radar
+        (None, [1.0, None, 3.0], 1, None, "missing"),  # neither: not measured
+        (30.0, [-1.0, 2.0, 2.0], 0, 0.0, "merging"),  # a negative radar value counts as zero
     ],
 )
 def test_split_block(
-    merging: float | None, radar: list[float | None], j: int, expected: float | None
+    merging: float | None, radar: list[float | None], j: int, expected: float | None, origin: str
 ) -> None:
     assert split_block(merging, radar, j) == expected
+    assert block_origin(merging, radar, j) == origin

@@ -6,6 +6,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-02
+
+### Added
+
+- `MergingArchive.hourly_series(points, start, end)`: the hourly rain with
+  the origin of each value, `merging` (the «Merging» total shared out as the
+  radar saw it), `merging_split` (split in equal parts because the radar saw
+  nothing or missed an hour: the amount is measured, the timing is not),
+  `radar` (no «Merging») or `missing`. `HourlySeries.share(origin)` gives the
+  part of each point's hours with that origin, so the imputed share can enter
+  the reliability of a series. `archive.block_origin` gives the origin of one
+  hour of a block. `SriHistory.hourly_series` answers the same way (`radar` or
+  `missing`). `hourly()` is unchanged. ([#60])
+- `BiasMap.season` and `BiasMap.covers(time)`: the days the bias map was built
+  on (9 June to 16 November 2026), and whether a time falls in that part of the
+  year. A winter reading is outside the fit. ([#60])
+
+[#60]: https://github.com/agent-engineering-studio/dpc-radar/issues/60
+
 ### Changed
 
 - The demo has a new interface: a dark page where the map fills the window and

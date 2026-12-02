@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from dataclasses import replace
+from datetime import UTC, date, datetime
+
 import numpy as np
 import pytest
 from affine import Affine
@@ -75,3 +78,27 @@ def test_correct_leaves_the_rain_alone_where_there_is_no_factor() -> None:
 def test_a_merging_frame_is_not_corrected() -> None:
     with pytest.raises(DpcRadarError, match="CUM24"):
         correct(grid(np.full((20, 20), 10.0)))
+
+
+def test_the_map_says_the_part_of_the_year_it_was_built_on() -> None:
+    m = bias_map()
+    assert m.season == (date(2026, 6, 9), date(2026, 11, 16))
+    assert m.covers(datetime(2026, 9, 1, tzinfo=UTC))
+    assert m.covers(datetime(2027, 6, 9, tzinfo=UTC))  # any year: by the day of the year
+    assert not m.covers(datetime(2027, 1, 15, tzinfo=UTC))  # winter: outside the fit
+    assert not m.covers(datetime(2026, 11, 17, tzinfo=UTC))
+
+
+@pytest.mark.parametrize(
+    ("built_on", "day", "expected"),
+    [
+        ("", date(2026, 1, 1), None),  # not known
+        ("June to November", date(2026, 1, 1), None),
+        ("2025-11-01/2026-02-28", date(2026, 1, 10), True),  # across the new year
+        ("2025-11-01/2026-02-28", date(2026, 7, 10), False),
+        ("2018-07-01/2025-07-01", date(2026, 7, 10), True),  # years: every day
+    ],
+)
+def test_covers(built_on: str, day: date, expected: bool | None) -> None:
+    m = replace(bias_map(), built_on=built_on)
+    assert m.covers(datetime(day.year, day.month, day.day, tzinfo=UTC)) is expected

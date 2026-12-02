@@ -647,6 +647,18 @@ much, the radar says when**. Oldest frames are fetched first, since they are
 the next to disappear; frames the DPC no longer has are written down and never
 asked again.
 
+When the radar saw nothing in a block, or missed one of its hours, the
+«Merging» total is split in **equal parts**: the amount is measured, the timing
+is not. `hourly_series` says it hour by hour, so that a spread peak is not read
+as a measured one:
+
+```python
+series = MergingArchive(folder).hourly_series([(15.78, 37.92)], start, end)
+series.values   # the same as hourly()
+series.origins  # {01:00: ["merging"], ...}: "merging", "merging_split", "radar" or "missing"
+series.share("merging_split")  # [0.0]: the part of each point's hours whose timing is imputed
+```
+
 For the years before, there is **IT-DPC-SRI**: the national radar mosaic from
 2010 to 2025, every 5–15 minutes, published on
 [Zenodo](https://doi.org/10.5281/zenodo.18637608) as one 50 GB archive. Unpack
@@ -827,6 +839,10 @@ radar_factor(13.0, 40.5)  # 1.0  open sea: no gauges, nothing to correct with
 srt1 = await radar.latest("SRT1")
 closer = correct(srt1)  # the same frame, times the factor of every pixel
 ```
+
+The map was built on June to November 2026: `bias_map().covers(time)` says
+whether a time falls in that part of the year. In winter it does not, and a
+correction is outside the fit.
 
 The factor is the rain of `CUM3` over the rain of the three `SRT1` hours of the
 same window, summed over five months and over 9 km. Measured by correcting
@@ -1168,13 +1184,13 @@ cannot tell from light rain.
 | `ABSENT` | a frame the DPC no longer keeps |
 | `init(directory=None, days=2, history=False)` / `default_directory()` | download what the library needs offline into its folder: the «Merging» of the last days, and IT-DPC-SRI if asked; an `InitReport` / that folder, `$DATA_ROOT/dpc-radar` or `~/.cache/dpc-radar` |
 | `archive(folder, radar, start=, end=, limit=)` | download the CUM3 and SRT1 frames the archive lacks; an `ArchiveReport` |
-| `MergingArchive(folder=None).hourly(points, start, end)` | hourly rain per point from the archive: SRT1 rescaled to the CUM3 |
+| `MergingArchive(folder=None).hourly(points, start, end)` / `.hourly_series(...)` | hourly rain per point from the archive: SRT1 rescaled to the CUM3 / the same with the origin of each hour (`merging`, `merging_split`, `radar`, `missing`) and `.share(origin)` |
 | `SriHistory(zarr=None).hourly(points, start, end)` / `history.mirror(folder)` | the same from IT-DPC-SRI, 2010–2025, radar only (extra `history`) / copy the store from ECMWF's object store |
 | `ArcoClient().frame(name, time)` / `.frames(name, start, end)` / `.times(...)` / `.last(name)` | a frame of the ARCO Data Hub since 2010 as a `RainGrid`, `None` if it has none / the frames of a span / which exist / the newest. `SRI`, `SRT1`, `VMI`, `CAPPI2`–`8`, `VIL`, `ETM`, `OPERA` (extra `arco`, a free account) |
 | `reliability(lon, lat)` / `reliability_map()` | how much to trust the radar at a point: `score`, `visibility`, `coverage`, `agreement`, `beam_height`, `reliable` / the whole map, `.like(grid)` on the pixels of a frame |
 | `SITES` | the 24 radars of the mosaic: position, altitude, band, range, DPC code |
 | `await radar.radar_status(time=None)` | which radars the DPC viewer reports as on: `.off`, `.of(site)`, `.geojson()`; `ABSENT` when not known. From an undocumented file: a hint |
-| `correct(grid)` / `radar_factor(lon, lat)` / `bias_map()` | a radar-only frame times the factor «Merging» / radar of every pixel / the factor at a point (1.0: no correction) / the whole map, `.like(grid)` |
+| `correct(grid)` / `radar_factor(lon, lat)` / `bias_map()` | a radar-only frame times the factor «Merging» / radar of every pixel / the factor at a point (1.0: no correction) / the whole map, `.like(grid)`, `.season`, `.covers(time)` |
 | `rarity(window, lon, lat, mm)` / `return_level(window, lon, lat, years)` / `return_period(grid, window=None)` | how rare a rain of 1, 3, 6 or 24 hours is at a point: `return_period` with `low` and `high`, `percentile`, `years` / the rain of a return period, a `Level(mm, low, high)` / the return period of every pixel of an accumulation frame; `climatology()` is the whole map |
 | `storms(grid, threshold=)` / `track(grids, threshold=)` | the patches of rain of a frame as `Storm`s (`lon`, `lat`, `area_km2`, `peak`, `mean`, `bbox`) / followed in time as `Track`s: `duration`, `path`, `distance_km`, `speed_kmh`, `heading`, `water_m3` (extra `storms`) |
 | `rare_events(frames, years=10)` / `with_merging(event, archive)` | the rain of hourly frames over the level of its place, as `Event`s, the rarest first: `start`, `time`, `window`, `mm`, `level_mm`, `times_level`, `return_period`, `area_km2` / the same with `radar_mm`, `merging_mm`, `confirmed` (extra `storms`) |

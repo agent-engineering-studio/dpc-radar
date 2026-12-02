@@ -24,7 +24,7 @@ segnaposto sul punto e la scheda di quel punto già aperta:
 - l'allerta ufficiale del bollettino di criticità per la zona, oggi e domani;
 - quanto ci si può fidare del radar in quel punto, e quali radar sono accesi.
 
-Senza coordinate la mappa si apre su Gioia del Colle, in Puglia.
+Senza coordinate la mappa si apre sull'Italia intera.
 
 ```bash
 cp .env.example .env
@@ -37,9 +37,9 @@ docker compose up
 
 | Variabile | Che cosa fa | Senza |
 |---|---|---|
-| `DPC_RADAR_LAT`, `DPC_RADAR_LON` | le coordinate su cui la mappa si apre, in gradi decimali | Gioia del Colle |
-| `DPC_RADAR_ZOOM` | lo zoom di partenza, da 5 a 13 | 11 con le coordinate, 10 senza |
-| `DPC_RADAR_PLACE` | il nome mostrato in testata e sul segnaposto | «dpc-radar» |
+| `DPC_RADAR_LAT`, `DPC_RADAR_LON` | le coordinate su cui la mappa si apre, in gradi decimali | l'Italia intera |
+| `DPC_RADAR_ZOOM` | lo zoom di partenza, da 5 a 13 | 9 con le coordinate, 6 senza |
+| `DPC_RADAR_PLACE` | il nome mostrato in testata, e sul segnaposto al passaggio del mouse | «dpc-radar» |
 | `DPC_RADAR_LAYER` | che cosa mostra la mappa all'apertura: `now`, `1`, `3`, `6`, `12` o `24` | `now` |
 | `DPC_RADAR_TILES` | l'indirizzo delle tessere della mappa di sfondo | OpenStreetMap |
 | `DPC_RADAR_TILES_CREDIT` | l'attribuzione di quelle tessere | OpenStreetMap |

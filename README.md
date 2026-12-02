@@ -409,7 +409,7 @@ after the other.
 It is made for the site of a municipality. Give it the coordinates and the
 name of the place (`DPC_RADAR_LAT`, `DPC_RADAR_LON`, `DPC_RADAR_PLACE`, or
 `?lat=…&lon=…&place=…` in the address) and it opens there, with the card of
-the place already open; with none it opens on Gioia del Colle, in Apulia.
+the place already open; with none it opens on the whole of Italy.
 `layer=24` in the address, or `DPC_RADAR_LAYER`, chooses what the map shows
 first.
 
@@ -1298,7 +1298,7 @@ of a system, its impact assessment and the notice to its users are yours to
 write, for your use. This is what the project gives you to write them with.
 
 The demo is a page for the site of a public body: it opens on the coordinates of a municipality (`DPC_RADAR_LAT`,
-`DPC_RADAR_LON`, `DPC_RADAR_PLACE`) or, with none, on Gioia del Colle in Apulia. How to host it, what stays
+`DPC_RADAR_LON`, `DPC_RADAR_PLACE`) or, with none, on the whole of Italy. How to host it, what stays
 with the body that publishes it, and the way into the software catalogue of
 Developers Italia ([`publiccode.yml`](https://github.com/agent-engineering-studio/dpc-radar/blob/main/publiccode.yml))
 are in [Riuso nella PA](https://agentengineering.it/dpc-radar/riuso/), in

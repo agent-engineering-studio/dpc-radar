@@ -26,7 +26,7 @@ import asyncio
 import math
 import time as clock
 from collections import OrderedDict, defaultdict
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
@@ -83,6 +83,8 @@ CHANCE_MM, CHANCE_MINUTES = 5.0, 60
 HOUR = timedelta(hours=1)
 #: The film of a layer: how many frames, and the least time between two of them.
 FILM_FRAMES, FILM_STEP = 13, timedelta(minutes=10)
+#: After the newest frame of the rain of now, the film goes on with the nowcast: this far.
+FILM_AHEAD = timedelta(minutes=120)
 
 _R = 6378137.0
 _BASELINE = 6  # frames of five minutes: the half hour the motion is measured on
@@ -139,6 +141,8 @@ class Ahead:
 
     totals: dict[int, Forecast]
     chance: Forecast
+    #: The intensity (mm/h) every five minutes, up to the longest of :data:`AHEAD`.
+    steps: list[Forecast]
 
 
 class Radar:
@@ -149,6 +153,7 @@ class Radar:
         self.cache = Cache()
         self._frames: OrderedDict[tuple[str, datetime], RainGrid] = OrderedDict()
         self._pictures: OrderedDict[tuple[str, datetime], bytes] = OrderedDict()
+        self._forecasts: OrderedDict[tuple[datetime, timedelta], bytes] = OrderedDict()
 
     async def last(self, name: str) -> LastProduct:
         last = await self.cache.get(f"last {name}", lambda: self.client.last_product(name), ttl=30)
@@ -255,11 +260,30 @@ class Radar:
                 fields = [f.data for f in steps if f.lead <= window]
                 mm = np.sum(fields, axis=0, dtype=np.float32) * np.float32(step / HOUR)
                 totals[minutes] = Forecast(now.time, window, "mm", mm, now.transform, now.crs)
-            return Ahead(totals, chance(frames, mm=CHANCE_MM, minutes=CHANCE_MINUTES))
+            return Ahead(totals, chance(frames, mm=CHANCE_MM, minutes=CHANCE_MINUTES), steps)
 
         return await self.cache.get(
             "ahead", lambda: asyncio.to_thread(compute), made_from=frames[-1].time
         )
+
+    async def forecast_picture(self, lead: timedelta) -> bytes | None:
+        """The nowcast ``lead`` after the newest SRI frame, as a picture; ``None`` if not made."""
+        ahead = await self.ahead()
+        step = next((f for f in ahead.steps if f.lead == lead), None)
+        if step is None:
+            return None
+        key = (step.issued, lead)
+
+        async def draw() -> bytes:
+            if key not in self._forecasts:
+                self._forecasts[key] = await asyncio.to_thread(
+                    paint, step.data, step.transform, step.crs, MM_H
+                )
+                while len(self._forecasts) > 30:
+                    self._forecasts.popitem(last=False)
+            return self._forecasts[key]
+
+        return await self.cache.get(f"forecast {step.issued.isoformat()} {lead}", draw, ttl=0)
 
     async def bulletin(self) -> bulletins.Bulletin:
         """The newest bulletin; GitHub allows 60 unsigned calls an hour, so it is kept."""
@@ -299,19 +323,24 @@ def colour(value: float | None, steps: list[float]) -> str | None:
 
 def picture(grid: RainGrid) -> bytes:
     """A frame as a PNG that lies on a web map: warped to EPSG:3857, one colour a step."""
+    steps = MM_H if grid.product.hours is None else MM
+    return paint(grid.data, grid.transform, grid.crs, steps)
+
+
+def paint(data: np.ndarray, transform: Affine, crs: Any, steps: Sequence[float]) -> bytes:
+    """Values on a grid as a PNG over Italy in EPSG:3857, one colour from each of ``steps``."""
     warped = np.full((HEIGHT, WIDTH), np.nan, dtype="float32")
     reproject(
-        grid.data,
+        data,
         warped,
-        src_transform=grid.transform,
-        src_crs=grid.crs,
+        src_transform=transform,
+        src_crs=crs,
         src_nodata=np.nan,
         dst_transform=PICTURE,
         dst_crs="EPSG:3857",
         dst_nodata=np.nan,
         resampling=Resampling.nearest,
     )
-    steps = MM_H if grid.product.hours is None else MM
     palette = np.zeros((len(steps) + 2, 4), dtype="uint8")
     for k, colour in enumerate(COLOURS, start=1):
         palette[k] = (*bytes.fromhex(colour[1:]), 215)
@@ -456,18 +485,51 @@ async def layer(radar: Radar, request: Request) -> dict[str, Any]:
 
 
 async def film(radar: Radar, request: Request) -> dict[str, Any]:
-    """The frames before the newest one, the oldest first: what the map plays."""
+    """What the map plays, the oldest first: the frames up to the newest one, then for the
+    rain of now the nowcast of the next two hours (``forecast``: true)."""
     key = request.path_params["key"]
     newest = (await radar.frame(_layer(key))).grid
     step = max(newest.product.period, FILM_STEP)
     times = [stamp(newest.time - step * k) for k in range(FILM_FRAMES - 1, -1, -1)]
+    frames = [{"time": t, "image": f"/api/rain/{key}.png?t={t}", "forecast": False} for t in times]
+    if newest.product.hours is None:  # an intensity: it can be moved ahead
+        try:
+            issued = (await radar.ahead()).chance.issued
+        except DpcRadarError:  # too few frames to measure the motion: no forecast
+            issued = None
+        if issued == newest.time:
+            leads = [step * k for k in range(1, FILM_AHEAD // step + 1)]
+            frames += [
+                {
+                    "time": stamp(issued + lead),
+                    "image": f"/api/forecast.png?lead={lead // timedelta(minutes=1)}"
+                    f"&t={stamp(issued)}",
+                    "forecast": True,
+                }
+                for lead in leads
+            ]
     return {
         "key": key,
         "product": newest.product.name,
         "step_minutes": step // timedelta(minutes=1),
-        "frames": [{"time": t, "image": f"/api/rain/{key}.png?t={t}"} for t in times],
+        "now": stamp(newest.time),
+        "frames": frames,
         "python": f'await RadarClient().at("{newest.product.name}", time)',
     }
+
+
+async def forecast(radar: Radar, request: Request) -> Response:
+    """One frame of the nowcast, ``lead`` minutes after the newest SRI frame."""
+    try:
+        lead = timedelta(minutes=int(request.query_params.get("lead", "")))
+    except ValueError:
+        raise DpcRadarError("a lead is a number of minutes") from None
+    if not timedelta(0) < lead <= FILM_AHEAD:
+        raise DpcRadarError(f"a lead is from 1 to {FILM_AHEAD // timedelta(minutes=1)} minutes")
+    found = await radar.forecast_picture(lead)
+    if found is None:
+        return Response(status_code=404)
+    return Response(found, media_type="image/png", headers={"Cache-Control": "max-age=300"})
 
 
 async def rain(radar: Radar, request: Request) -> Response:
@@ -770,6 +832,7 @@ app = Starlette(
         route("/api/layer/{key}", layer),
         route("/api/film/{key}", film),
         route("/api/rain/{key}.png", rain),
+        route("/api/forecast.png", forecast),
         route("/api/zones", zones),
         route("/api/storms", storms_now),
         route("/api/radars", radars),

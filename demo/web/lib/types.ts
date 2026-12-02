@@ -22,7 +22,10 @@ export type Film = {
   key: LayerKey;
   product: string;
   step_minutes: number;
-  frames: { time: string; image: string }[];
+  /** The newest frame: what comes after it in the film is a forecast. */
+  now?: string;
+  /** ``forecast``: the nowcast, the rain seen at ``now`` moved as it is moving. */
+  frames: { time: string; image: string; forecast?: boolean }[];
 };
 
 export type Moving = { kmh: number; towards_degrees: number } | null;

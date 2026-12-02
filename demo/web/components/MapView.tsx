@@ -103,7 +103,8 @@ export default function MapView(props: Props) {
         fillOpacity: 1,
       }).addTo(m);
       if (props.start.place) {
-        here.bindTooltip(props.start.place, { permanent: true, direction: "top", offset: [0, -8], className: "tip place" });
+        // The name on hover only: a label always there covers the rain around the place.
+        here.bindTooltip(props.start.place, { direction: "top", offset: [0, -8], className: "tip place" });
       }
     }
     m.on("click", (e) =>

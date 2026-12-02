@@ -206,8 +206,11 @@ export default function Demo({ start, tiles }: { start: Start; tiles: Tiles }) {
     setHome((n) => n + 1);
   };
 
-  const current = frames && frame !== null ? Math.min(frame, frames.length - 1) : frames ? frames.length - 1 : null;
+  // The newest frame observed: after it the film is a forecast. The live map shows it.
+  const nowAt = frames ? (frames.some((f) => f.forecast) ? frames.findIndex((f) => f.forecast) - 1 : frames.length - 1) : null;
+  const current = frames && frame !== null ? Math.min(frame, frames.length - 1) : nowAt;
   const shownTime = still?.time ?? drawn?.time ?? null;
+  const foreseen = still?.forecast === true;
 
   return (
     <LangContext.Provider value={t}>
@@ -229,13 +232,14 @@ export default function Demo({ start, tiles }: { start: Start; tiles: Tiles }) {
         {shownTime && (
           <span className="fresh" data-film={filming} title={t.owner}>
             <span>
-              {filming ? t.frameOf : t.live} · <b className="num">{clock(shownTime)}</b> · {t.ago(shownTime)}
+              {foreseen ? t.forecastFor : filming ? t.frameOf : t.live} · <b className="num">{clock(shownTime)}</b> ·{" "}
+              {foreseen ? t.until(shownTime) : t.ago(shownTime)}
             </span>
           </span>
         )}
         <span className="spacer" />
         <button type="button" className="ghost" onClick={goHome}>
-          {t.backTo(start.place ?? t.start)}
+          {start.place ? t.backTo(start.place) : start.given ? t.startPoint : t.start}
         </button>
         <div className="segmented langs" role="radiogroup" aria-label={t.language}>
           {LANGS.map((one) => (
@@ -361,6 +365,8 @@ export default function Demo({ start, tiles }: { start: Start; tiles: Tiles }) {
                             data-ready={loaded.current.has(one.image)}
                             data-missing={missing.current.has(one.image)}
                             data-now={k === current}
+                            data-forecast={one.forecast === true}
+                            data-edge={k === (nowAt ?? -1) + 1 && one.forecast === true}
                           />
                         ))}
                       </div>
@@ -376,11 +382,20 @@ export default function Demo({ start, tiles }: { start: Start; tiles: Tiles }) {
                         }}
                       />
                       <div className="times">
-                        <span>{clock(frames[0].time)}</span>
-                        {current > 0 && current < frames.length - 1 && <b>{clock(frames[current].time)}</b>}
-                        <span>
-                          {current === frames.length - 1 ? <b>{clock(frames[current].time)}</b> : clock(frames[frames.length - 1].time)}
-                        </span>
+                        <span>{t.dayClock(frames[0].time)}</span>
+                        {nowAt !== null && nowAt < frames.length - 1 && (
+                          <span className="now-mark">
+                            {t.nowMark} {clock(frames[nowAt].time)}
+                          </span>
+                        )}
+                        <span>{clock(frames[frames.length - 1].time)}</span>
+                      </div>
+                      <div
+                        className="at"
+                        data-forecast={frames[current].forecast === true}
+                        title={frames[current].forecast ? t.forecastNote : undefined}
+                      >
+                        <b>{frames[current].forecast ? t.forecast : t.observed}</b> · {t.dayClock(frames[current].time)}
                       </div>
                     </>
                   ) : (

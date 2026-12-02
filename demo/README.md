@@ -1,7 +1,7 @@
 # The demo
 
 A live map of the rain, on OpenStreetMap, made to sit on the site of a public
-body: it opens on the place you give it, or on Gioia del Colle, in Apulia. Click a point, an alert
+body: it opens on the place you give it, or on the whole of Italy. Click a point, an alert
 zone, a storm or a radar, and a card shows what dpc-radar knows about it. It is here to show the library at work, and to be copied from: every card
 has the lines of Python that give it.
 
@@ -46,9 +46,9 @@ DPC_RADAR_PLACE="Comune di Gioia del Colle" docker compose up
 
 | Variable | What it does | Without it |
 |---|---|---|
-| `DPC_RADAR_LAT`, `DPC_RADAR_LON` | where the map opens, in decimal degrees | Gioia del Colle |
-| `DPC_RADAR_ZOOM` | the zoom it opens at, 5 to 13 | 11 with coordinates, 10 without |
-| `DPC_RADAR_PLACE` | the name in the header and on the marker | "dpc-radar" |
+| `DPC_RADAR_LAT`, `DPC_RADAR_LON` | where the map opens, in decimal degrees | all of Italy |
+| `DPC_RADAR_ZOOM` | the zoom it opens at, 5 to 13 | 9 with coordinates, 6 without |
+| `DPC_RADAR_PLACE` | the name in the header, and on the marker under the mouse | "dpc-radar" |
 | `DPC_RADAR_LAYER` | what the map shows first: `now`, `1`, `3`, `6`, `12` or `24` | `now` |
 | `DPC_RADAR_TILES`, `DPC_RADAR_TILES_CREDIT` | the tiles of the background map, and their credit | OpenStreetMap |
 

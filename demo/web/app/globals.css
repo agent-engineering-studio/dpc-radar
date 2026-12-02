@@ -589,6 +589,42 @@ h3 {
   background: var(--accent);
 }
 
+/* The forecast: lighter and striped, after a gap that is "now". */
+.frames span[data-forecast="true"] {
+  background: repeating-linear-gradient(135deg, #2a3746 0 3px, transparent 3px 6px);
+}
+
+.frames span[data-forecast="true"][data-ready="true"] {
+  background: repeating-linear-gradient(135deg, #4a5d72 0 3px, #2a3746 3px 6px);
+}
+
+.frames span[data-forecast="true"][data-now="true"] {
+  background: repeating-linear-gradient(135deg, var(--accent) 0 3px, #2a3746 3px 6px);
+}
+
+.frames span[data-edge="true"] {
+  margin-left: 6px;
+}
+
+.times .now-mark {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.at {
+  font-size: 12px;
+  color: var(--soft);
+}
+
+.at b {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.at[data-forecast="true"] b {
+  color: #f2c200;
+}
+
 .reel input {
   width: 100%;
   margin: 0;

@@ -11,6 +11,17 @@ All notable changes to this project are documented here. The format follows
 - `make ui` runs the rain map: it is a UI to use, not only a demo. `make demo`
   stays as its old name.
 
+- The map opens on the whole of Italy when no place is given (it opened on
+  Gioia del Colle). A place given opens at zoom 9 instead of 11, so the
+  storms coming towards it are in the picture, and its name shows when the
+  mouse is over its marker instead of always covering the map.
+- The film of the rain of now goes on after the newest frame with the nowcast
+  of the next two hours, striped and marked as forecast: two hours observed,
+  "now", two hours forecast. The times carry their day. The other layers,
+  sums of past rain, stay observed only. The API gives the forecast frames
+  in `/api/film/now` (`forecast: true`, and `now`) and draws them at
+  `/api/forecast.png?lead=<minutes>`.
+
 ### Fixed
 
 - The map zooms with the mouse wheel again: the new interface fills the

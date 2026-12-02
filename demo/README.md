@@ -1,17 +1,20 @@
-# The demo
+# The rain map
 
 A live map of the rain, on OpenStreetMap, made to sit on the site of a public
 body: it opens on the place you give it, or on the whole of Italy. Click a point, an alert
 zone, a storm or a radar, and a card shows what dpc-radar knows about it. It is here to show the library at work, and to be copied from: every card
 has the lines of Python that give it.
 
-![The demo: the rain of the last 24 hours over central Italy, the alert zones, and the card of a point](../docs/images/demo.png)
+![The rain map: a dark page with the whole of Italy and the rain of the last 24 hours, the layers and the legend floating over the map, the film at the bottom with its dated times, and beside it how to read the rain at a place](../docs/images/demo.png)
 
-**Play**, under the legend, shows how the rain moved: the last thirteen frames
-of the layer, one every ten minutes for the rain rate, one every thirty for
-the sums. The slider stops on a frame; **Live** goes back to the newest one.
+**Play**, at the bottom, runs through time, with the day on every time. On the
+rain rate it is the last two hours, one frame every ten minutes, then **now**,
+then the forecast of the next two hours, striped and marked *Forecast* (the
+nowcast: the newest frame moved along its motion). On the sums, one frame
+every thirty minutes, observed only. The slider stops on a frame; **Live**
+goes back to the newest one. The mouse wheel zooms the map.
 
-![The demo playing the rain of the last 24 hours](../docs/images/demo.gif)
+![The film of the last 24 hours over eastern Sicily, one frame every thirty minutes, with its day and time under the bar](../docs/images/demo.gif)
 
 ## Run it
 

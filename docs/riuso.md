@@ -12,10 +12,11 @@ pioggia sia la cosa più luminosa sulla mappa, si legge anche da telefono, è in
 italiano e in inglese, e i suoi caratteri sono serviti dalla pagina stessa,
 senza CDN.
 
-![La pagina aperta sul Comune di Gioia del Colle](images/demo-comune.png)
+![La pagina aperta sul Comune di Siracusa, con la pioggia delle ultime 24 ore](images/demo-comune.png)
 
-Si apre sulle coordinate dell'ente, con il nome dell'ente in testata, un
-segnaposto sul punto e la scheda di quel punto già aperta:
+Si apre sulle coordinate dell'ente a zoom 9, per vedere anche i temporali in
+arrivo, con il nome dell'ente in testata, un segnaposto sul punto (il nome
+compare passandoci sopra con il mouse) e la scheda di quel punto già aperta:
 
 - la pioggia di adesso e delle ultime 1, 3, 6, 12 e 24 ore;
 - quanto è rara quella pioggia in quel posto;
@@ -25,6 +26,11 @@ segnaposto sul punto e la scheda di quel punto già aperta:
 - quanto ci si può fidare del radar in quel punto, e quali radar sono accesi.
 
 Senza coordinate la mappa si apre sull'Italia intera.
+
+In basso, **Play** scorre il tempo, con il giorno accanto a ogni ora: per
+la pioggia di adesso le ultime due ore osservate, poi «adesso», poi le
+prossime due ore previste, tratteggiate e segnate come *Previsto*. Per le
+piogge delle ultime ore, già cadute, solo l'osservato.
 
 ```bash
 cp .env.example .env

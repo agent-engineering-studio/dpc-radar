@@ -52,11 +52,11 @@ scripts/init.sh && make ui            # or with uv
 Then open http://localhost:3000. More in
 [Run it on your machine](index.md#run-it-on-your-machine).
 
-![The demo: the rain of the last 24 hours over central Italy, the alert zones, and the card of a point](images/demo.png)
+![The rain map: a dark page with the whole of Italy and the rain of the last 24 hours, the layers and the legend floating over the map, the film at the bottom with its dated times, and beside it how to read the rain at a place](images/demo.png)
 
-Play shows how the rain moved in the last frames:
+Play runs through the last two hours and, on the rain of now, the forecast of the next two, with the day on every time:
 
-![The demo playing the rain of the last 24 hours](images/demo.gif)
+![The film of the last 24 hours over eastern Sicily, one frame every thirty minutes, with its day and time under the bar](images/demo.gif)
 
 ## Example apps
 

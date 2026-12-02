@@ -392,29 +392,38 @@ make ui                  # the rain map, on http://localhost:3000
 ```
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/agent-engineering-studio/dpc-radar/main/docs/images/demo.png" alt="The demo: a page with the header of the Italian public administration kit, central Italy on OpenStreetMap with the rain of the last 24 hours and the alert zones in yellow, and beside it the card of a point with its rain, the forecast and the storms nearby" width="100%">
+  <img src="https://raw.githubusercontent.com/agent-engineering-studio/dpc-radar/main/docs/images/demo.png" alt="The rain map: a dark page with the whole of Italy and the rain of the last 24 hours, the layers and the legend floating over the map, the film at the bottom with its dated times, and beside it how to read the rain at a place" width="100%">
 </p>
 
-The [demo](https://github.com/agent-engineering-studio/dpc-radar/tree/main/demo) is a dark page
-where the map fills the window and the rain is the brightest thing on it: the
-rain of now or of the last 1 to 24 hours on OpenStreetMap, the layers and the
-legend floating over the map, and beside it the card of a place. The film at
-the bottom, **Play**, shows how the rain moved: the last thirteen frames, one
-after the other.
+The [rain map](https://github.com/agent-engineering-studio/dpc-radar/tree/main/demo) is a UI
+to use, not only a demo: a dark page where the map fills the window and the
+rain is the brightest thing on it. The rain of now or of the last 1 to 24
+hours on OpenStreetMap, the layers and the legend floating over the map, the
+mouse wheel to zoom, and beside it the card of a place. With no place given
+it opens on the whole of Italy.
+
+The film at the bottom, **Play**, runs through time with the day on every
+time. On the rain of now it is two hours observed, **now**, then two hours of
+forecast, striped and marked *Forecast*: the newest frame moved the way the
+rain is moving (the library's [nowcast](#the-rain-of-the-next-two-hours)),
+so the storms born later are not in it. On the sums of 1 to 24 hours, rain
+already fallen, it is observed only.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/agent-engineering-studio/dpc-radar/main/docs/images/demo.gif" alt="The demo playing the rain of the last 24 hours over central Italy, one frame every thirty minutes" width="720">
+  <img src="https://raw.githubusercontent.com/agent-engineering-studio/dpc-radar/main/docs/images/demo.gif" alt="The film of the last 24 hours over eastern Sicily, one frame every thirty minutes, with its day and time under the bar" width="720">
 </p>
 
 It is made for the site of a municipality. Give it the coordinates and the
 name of the place (`DPC_RADAR_LAT`, `DPC_RADAR_LON`, `DPC_RADAR_PLACE`, or
-`?lat=…&lon=…&place=…` in the address) and it opens there, with the card of
-the place already open; with none it opens on the whole of Italy.
+`?lat=…&lon=…&place=…` in the address) and it opens there at zoom 9, so the
+storms coming towards it are in the picture, with a marker that says its name
+under the mouse and the card of the place already open; with none it opens on
+the whole of Italy.
 `layer=24` in the address, or `DPC_RADAR_LAYER`, chooses what the map shows
 first.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/agent-engineering-studio/dpc-radar/main/docs/images/demo-comune.png" alt="The page opened on the Comune di Gioia del Colle: its name in the header, a marker on the town and the card with the rain there, in Italian" width="100%">
+  <img src="https://raw.githubusercontent.com/agent-engineering-studio/dpc-radar/main/docs/images/demo-comune.png" alt="The page opened on the Comune di Siracusa: its name in the header, a marker on the town, the alert zone around it and the card with the rain there, in Italian" width="100%">
 </p>
 
 Click anything and a card says what the library knows about it, with the

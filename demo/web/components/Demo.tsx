@@ -206,229 +206,243 @@ export default function Demo({ start, tiles }: { start: Start; tiles: Tiles }) {
     setHome((n) => n + 1);
   };
 
+  const current = frames && frame !== null ? Math.min(frame, frames.length - 1) : frames ? frames.length - 1 : null;
+  const shownTime = still?.time ?? drawn?.time ?? null;
+
   return (
     <LangContext.Provider value={t}>
       <title>{start.place ? `${start.place} · ${t.title}` : t.title}</title>
-      <a className="visually-hidden-focusable skip" href="#content">
+      <a className="skip" href="#content">
         {t.skip}
       </a>
-      <header className="it-header-wrapper">
-        <div className="it-header-slim-wrapper">
-          <div className="container-xxl">
-            <div className="it-header-slim-wrapper-content">
-              <span className="navbar-brand">{t.owner}</span>
-              <div className="it-header-slim-right-zone">
-                <div className="langs" role="radiogroup" aria-label={t.language}>
-                  {LANGS.map((one) => (
-                    <button key={one} role="radio" aria-checked={lang === one} onClick={() => setLang(one)}>
-                      {one.toUpperCase()}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
+      <header className="top">
+        <div className="brand">
+          <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden>
+            <circle cx="14" cy="14" r="12" fill="none" stroke="#5cc8ff" strokeWidth="1.5" opacity="0.4" />
+            <circle cx="14" cy="14" r="7" fill="none" stroke="#5cc8ff" strokeWidth="1.5" opacity="0.7" />
+            <path d="M14 14 L24 6" stroke="#5cc8ff" strokeWidth="2" strokeLinecap="round" />
+            <circle cx="14" cy="14" r="2.5" fill="#5cc8ff" />
+          </svg>
+          <h1>{start.place ?? "dpc-radar"}</h1>
+          <p>{start.place ? t.taglineHere : t.tagline}</p>
         </div>
-        <div className="it-nav-wrapper">
-          <div className="it-header-center-wrapper">
-            <div className="container-xxl">
-              <div className="it-header-center-content-wrapper">
-                <div className="it-brand-wrapper">
-                  <div className="it-brand-text">
-                    <h1 className="it-brand-title">{start.place ?? "dpc-radar"}</h1>
-                    <div className="it-brand-tagline">{start.place ? t.taglineHere : t.tagline}</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+        {shownTime && (
+          <span className="fresh" data-film={filming} title={t.owner}>
+            <span>
+              {filming ? t.frameOf : t.live} · <b className="num">{clock(shownTime)}</b> · {t.ago(shownTime)}
+            </span>
+          </span>
+        )}
+        <span className="spacer" />
+        <button type="button" className="ghost" onClick={goHome}>
+          {t.backTo(start.place ?? t.start)}
+        </button>
+        <div className="segmented langs" role="radiogroup" aria-label={t.language}>
+          {LANGS.map((one) => (
+            <button key={one} type="button" role="radio" aria-checked={lang === one} onClick={() => setLang(one)}>
+              {one.toUpperCase()}
+            </button>
+          ))}
         </div>
       </header>
 
-      <main id="content" className="container-xxl">
-        <div className="row g-3">
-          <div className="col-lg-8">
-            <div className="bar">
-              <div className="btn-group" role="radiogroup" aria-label={t.layersLabel}>
-                {LAYERS.map((one) => (
-                  <button
-                    key={one}
-                    type="button"
-                    role="radio"
-                    aria-checked={key === one}
-                    className={`btn btn-xs ${key === one ? "btn-primary" : "btn-outline-primary"}`}
-                    title={t.layers[one][1]}
-                    onClick={() => {
-                      setKey(one);
-                      if (frame !== null) setFrame(0);
-                    }}
-                  >
-                    {t.layers[one][0]}
-                  </button>
-                ))}
-              </div>
-              <div className="shown">
-                {TOGGLES.map((one) => (
-                  <div key={one} className="form-check form-check-inline" data-layer={one}>
-                    <input
-                      id={`show-${one}`}
-                      type="checkbox"
-                      checked={shown[one]}
-                      onChange={(e) => setShown({ ...shown, [one]: e.target.checked })}
-                    />
-                    <label htmlFor={`show-${one}`}>
-                      {t.toggles[one]}
-                      {counts[one] && <small>{counts[one]}</small>}
-                    </label>
-                  </div>
-                ))}
-              </div>
-              <button type="button" className="btn btn-outline-primary btn-xs home" onClick={goHome}>
-                {t.backTo(start.place ?? t.start)}
-              </button>
-            </div>
-            {problems.map((problem, k) => (
-              <div key={k} className="alert alert-danger" role="alert">
-                {problem.error === "—" ? t.noAnswer : problem.error}
-              </div>
-            ))}
+      <main id="content" className="app">
+        <section className="stage" aria-label={t.mapLabel}>
+          <MapView
+            start={start}
+            tiles={tiles}
+            home={home}
+            layer={drawn}
+            image={still?.image ?? null}
+            shown={shown}
+            text={t}
+            zones={good(zones)}
+            storms={frame === null ? good(storms) : null}
+            radars={good(radars)}
+            selection={selection}
+            zone={zone}
+            onSelect={select}
+          />
 
-            <div className="stage">
-              <MapView
-                start={start}
-                tiles={tiles}
-                home={home}
-                layer={drawn}
-                image={still?.image ?? null}
-                shown={shown}
-                text={t}
-                zones={good(zones)}
-                storms={frame === null ? good(storms) : null}
-                radars={good(radars)}
-                selection={selection}
-                zone={zone}
-                onSelect={select}
-              />
-              <div className="panel legend">
-                {drawn ? (
-                  <>
-                    <h2>
-                      {t.layers[drawn.key][1]} <small>{drawn.unit}</small>
-                    </h2>
-                    <ol>
-                      {drawn.legend.map((step) => (
-                        <li key={step.from}>
-                          <i style={{ background: step.colour }} />
-                          {step.from}
-                        </li>
-                      ))}
-                    </ol>
-                    <p>
-                      <span className="veil" /> {t.notMeasuredDry}
-                    </p>
-                    <p title={t.frameTitle(drawn.product, drawn.time, t.source(drawn.source), drawn.quality.verdict)}>
-                      {t.frameOf} <b>{clock(still?.time ?? drawn.time)}</b> ({t.ago(still?.time ?? drawn.time)}) ·{" "}
-                      {t.source(drawn.source)}
-                    </p>
-                    <div className="film">
-                      <button
-                        type="button"
-                        className="btn btn-primary btn-xs play"
-                        onClick={play}
-                        title={t.playTitle}
-                        aria-pressed={playing}
-                      >
-                        <i aria-hidden>{playing ? "❚❚" : "▶"}</i> {playing ? t.pause : t.play}
-                      </button>
-                      {frames ? (
-                        <input
-                          type="range"
-                          aria-label={t.frame}
-                          min={0}
-                          max={frames.length - 1}
-                          value={frame === null ? frames.length - 1 : Math.min(frame, frames.length - 1)}
-                          onChange={(e) => {
-                            setPlaying(false);
-                            setFrame(Number(e.target.value));
-                          }}
-                        />
-                      ) : (
-                        <span>{t.readingFrames}</span>
-                      )}
-                      <button
-                        type="button"
-                        className="btn btn-outline-primary btn-xs live"
-                        onClick={live}
-                        title={t.liveTitle}
-                        aria-pressed={frame === null}
-                      >
-                        {t.live}
-                      </button>
-                    </div>
-                  </>
-                ) : (
-                  <p>{layer && failed(layer) ? t.rainUnavailable : t.readingNewest}</p>
-                )}
-              </div>
+          <div className="float controls">
+            <div className="segmented" role="radiogroup" aria-label={t.layersLabel}>
+              {LAYERS.map((one) => (
+                <button
+                  key={one}
+                  type="button"
+                  role="radio"
+                  aria-checked={key === one}
+                  title={t.layers[one][1]}
+                  onClick={() => {
+                    setKey(one);
+                    if (frame !== null) setFrame(0);
+                  }}
+                >
+                  {t.layers[one][0]}
+                </button>
+              ))}
+            </div>
+            <div className="chips">
+              {TOGGLES.map((one) => (
+                <button
+                  key={one}
+                  type="button"
+                  className="chip"
+                  data-layer={one}
+                  aria-pressed={shown[one]}
+                  onClick={() => setShown({ ...shown, [one]: !shown[one] })}
+                >
+                  <span className="mark" aria-hidden />
+                  {t.toggles[one]}
+                  {counts[one] && <small>{counts[one]}</small>}
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="col-lg-4">
-            {selection ? (
-              <Card
-                selection={selection}
-                layer={key}
-                point={point}
-                ahead={ahead}
-                radarRain={radarRain}
-                storms={frame === null ? good(storms) : null}
-                name={atPlace ? start.place : null}
-                onClose={() => setSelection(null)}
-              />
+          {problems.length > 0 && (
+            <div className="float problems">
+              {problems.map((problem, k) => (
+                <div key={k} className="problem" role="alert">
+                  {problem.error === "—" ? t.noAnswer : problem.error}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {drawn && (
+            <div className="float glass legend">
+              <h2>
+                {t.layers[drawn.key][1]} <small>{drawn.unit}</small>
+              </h2>
+              <ol>
+                {drawn.legend.map((step) => (
+                  <li key={step.from}>
+                    <i style={{ background: step.colour }} />
+                    {step.from.toLocaleString(t.locale)}
+                  </li>
+                ))}
+              </ol>
+              <p>
+                <span className="veil" /> {t.notMeasuredDry}
+              </p>
+            </div>
+          )}
+
+          <div className="float glass film">
+            {drawn ? (
+              <>
+                <button
+                  type="button"
+                  className="play"
+                  onClick={play}
+                  title={t.playTitle}
+                  aria-label={playing ? t.pause : t.play}
+                  aria-pressed={playing}
+                >
+                  {playing ? (
+                    <svg viewBox="0 0 16 16" aria-hidden>
+                      <rect x="3.5" y="2.5" width="3" height="11" rx="1" fill="currentColor" />
+                      <rect x="9.5" y="2.5" width="3" height="11" rx="1" fill="currentColor" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 16 16" aria-hidden>
+                      <path d="M4 2.5 L13 8 L4 13.5Z" fill="currentColor" />
+                    </svg>
+                  )}
+                </button>
+                <div className="reel">
+                  {frames && current !== null ? (
+                    <>
+                      <div className="frames" aria-hidden>
+                        {frames.map((one, k) => (
+                          <span
+                            key={one.image}
+                            data-ready={loaded.current.has(one.image)}
+                            data-missing={missing.current.has(one.image)}
+                            data-now={k === current}
+                          />
+                        ))}
+                      </div>
+                      <input
+                        type="range"
+                        aria-label={t.frame}
+                        min={0}
+                        max={frames.length - 1}
+                        value={current}
+                        onChange={(e) => {
+                          setPlaying(false);
+                          setFrame(Number(e.target.value));
+                        }}
+                      />
+                      <div className="times">
+                        <span>{clock(frames[0].time)}</span>
+                        {current > 0 && current < frames.length - 1 && <b>{clock(frames[current].time)}</b>}
+                        <span>
+                          {current === frames.length - 1 ? <b>{clock(frames[current].time)}</b> : clock(frames[frames.length - 1].time)}
+                        </span>
+                      </div>
+                    </>
+                  ) : (
+                    <span className="waiting-film">{t.readingFrames}</span>
+                  )}
+                </div>
+                <div
+                  className="source"
+                  title={t.frameTitle(drawn.product, drawn.time, t.source(drawn.source), drawn.quality.verdict)}
+                >
+                  <span>{t.source(drawn.source)}</span>
+                </div>
+                <button type="button" className="live" onClick={live} title={t.liveTitle} aria-pressed={!filming}>
+                  {t.live}
+                </button>
+              </>
             ) : (
-              <div className="callout note">
-                <div className="callout-title">{t.readTitle}</div>
-                <p>{t.hint}</p>
-              </div>
+              <span className="waiting-film">{layer && failed(layer) ? t.rainUnavailable : t.readingNewest}</span>
             )}
           </div>
-        </div>
-      </main>
+        </section>
 
-      <footer className="it-footer">
-        <div className="it-footer-main">
-          <div className="container-xxl">
-            <div className="row py-4">
-              <section className="col-md-4">
-                <h2 className="h6">{t.dataTitle}</h2>
-                <p>{t.dataText}</p>
-              </section>
-              <section className="col-md-4">
-                <h2 className="h6">{t.alertTitle}</h2>
+        <div className="side">
+          {selection ? (
+            <Card
+              selection={selection}
+              layer={key}
+              point={point}
+              ahead={ahead}
+              radarRain={radarRain}
+              storms={frame === null ? good(storms) : null}
+              name={atPlace ? start.place : null}
+              onClose={() => setSelection(null)}
+            />
+          ) : (
+            <>
+              <div className="box welcome">
+                <h2>{t.readTitle}</h2>
+                <p>{t.hint}</p>
+              </div>
+              <section className="box about">
+                <h2>{t.alertTitle}</h2>
                 <p>
                   {t.alertText} <a href={ALERTS}>{t.alertLink}</a>
                 </p>
               </section>
-              <section className="col-md-4">
-                <h2 className="h6">{t.howTitle}</h2>
+              <section className="box about">
+                <h2>{t.dataTitle}</h2>
+                <p>{t.dataText}</p>
+              </section>
+              <section className="box about">
+                <h2>{t.howTitle}</h2>
                 <p>{t.howText}</p>
               </section>
-            </div>
-          </div>
-        </div>
-        <div className="it-footer-small-prints clearfix">
-          <div className="container-xxl">
-            <ul className="it-footer-small-prints-list list-inline mb-0 d-flex flex-column flex-md-row">
-              <li className="list-inline-item">
+              <nav className="links">
                 <a href={DOCS}>dpc-radar · {t.docs}</a>
-              </li>
-              <li className="list-inline-item">
                 <a href={CODE}>{t.code}</a>
-              </li>
-            </ul>
-          </div>
+              </nav>
+            </>
+          )}
         </div>
-      </footer>
+      </main>
     </LangContext.Provider>
   );
 }

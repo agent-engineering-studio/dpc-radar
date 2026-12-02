@@ -395,12 +395,12 @@ make demo                # the demo, on http://localhost:3000
   <img src="https://raw.githubusercontent.com/agent-engineering-studio/dpc-radar/main/docs/images/demo.png" alt="The demo: a page with the header of the Italian public administration kit, central Italy on OpenStreetMap with the rain of the last 24 hours and the alert zones in yellow, and beside it the card of a point with its rain, the forecast and the storms nearby" width="100%">
 </p>
 
-The [demo](https://github.com/agent-engineering-studio/dpc-radar/tree/main/demo) is a page built with
-[Bootstrap Italia](https://italia.github.io/bootstrap-italia/), the interface
-kit of the Italian public administration: a map on OpenStreetMap with the rain
-of now or of the last 1 to 24 hours, and beside it the card of a place.
-**Play** shows how the rain moved: the last thirteen frames, one after the
-other.
+The [demo](https://github.com/agent-engineering-studio/dpc-radar/tree/main/demo) is a dark page
+where the map fills the window and the rain is the brightest thing on it: the
+rain of now or of the last 1 to 24 hours on OpenStreetMap, the layers and the
+legend floating over the map, and beside it the card of a place. The film at
+the bottom, **Play**, shows how the rain moved: the last thirteen frames, one
+after the other.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/agent-engineering-studio/dpc-radar/main/docs/images/demo.gif" alt="The demo playing the rain of the last 24 hours over central Italy, one frame every thirty minutes" width="720">
@@ -1280,8 +1280,7 @@ The guidelines speak to the administration, not to a library: the risk class
 of a system, its impact assessment and the notice to its users are yours to
 write, for your use. This is what the project gives you to write them with.
 
-The demo is a page for the site of a public body: built with Bootstrap Italia,
-it opens on the coordinates of a municipality (`DPC_RADAR_LAT`,
+The demo is a page for the site of a public body: it opens on the coordinates of a municipality (`DPC_RADAR_LAT`,
 `DPC_RADAR_LON`, `DPC_RADAR_PLACE`) or, with none, on Gioia del Colle in Apulia. How to host it, what stays
 with the body that publishes it, and the way into the software catalogue of
 Developers Italia ([`publiccode.yml`](https://github.com/agent-engineering-studio/dpc-radar/blob/main/publiccode.yml))

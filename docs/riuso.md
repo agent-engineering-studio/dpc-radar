@@ -7,10 +7,10 @@ progetto entra nel Catalogo del software di Developers Italia.
 
 ## La mappa sul sito del Comune
 
-La demo è una pagina fatta per stare sul sito di un ente. Usa
-[Bootstrap Italia](https://italia.github.io/bootstrap-italia/), il kit di
-interfaccia della PA, servito dalla pagina stessa senza CDN, ed è in italiano
-e in inglese.
+La demo è una pagina fatta per stare sul sito di un ente. È scura, perché la
+pioggia sia la cosa più luminosa sulla mappa, si legge anche da telefono, è in
+italiano e in inglese, e i suoi caratteri sono serviti dalla pagina stessa,
+senza CDN.
 
 ![La pagina aperta sul Comune di Gioia del Colle](images/demo-comune.png)
 
@@ -111,7 +111,7 @@ lo usano vanno in `usedBy`.
 - [x] README, documentazione, istruzioni di installazione con Docker
 - [x] `CONTRIBUTING.md`, `CHANGELOG.md`, `SECURITY.md`
 - [x] `publiccode.yml` valido per il validatore ufficiale, controllato a ogni modifica dalla CI
-- [x] Interfaccia con Bootstrap Italia
+- [x] Interfaccia propria, senza CDN, in italiano e in inglese
 - [ ] `publiccode.yml` sul ramo principale
 - [ ] Segnalazione su `italia/catalogo-software`
 - [ ] Verifica di accessibilità WCAG 2.1 AA della pagina
@@ -126,4 +126,3 @@ source approvate, e la EUPL è quella consigliata per il software di cui una PA
 - [Catalogo del software](https://catalogo-software.developers.italia.it/)
 - [Lo standard publiccode.yml](https://yml.publiccode.tools/)
 - [AgID: linee guida su acquisizione e riuso di software per la PA](https://www.agid.gov.it/it/design-servizi/riuso-open-source/linee-guida-acquisizione-riuso-software-pa)
-- [Bootstrap Italia](https://italia.github.io/bootstrap-italia/)

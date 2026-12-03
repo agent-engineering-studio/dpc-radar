@@ -157,14 +157,14 @@ const en = {
   stormNear: (km: number, wind: string, peak: string) => `${km} km to the ${wind}, ${peak} mm/h at its peak`,
   dataTitle: "The data",
   dataText:
-    "Radar and rain gauges of the Dipartimento della Protezione Civile: open data, CC BY-SA 4.0. The alert zones and their levels come from its criticality bulletin, CC BY 4.0.",
+    "Radar and rain gauges of the Dipartimento della Protezione Civile: open data, CC BY-SA 4.0. The alert zones and their levels come from its criticality bulletin, CC BY 4.0. The forecast beyond two hours is the weather model ICON-2I of the Agenzia ItaliaMeteo, CC BY 4.0.",
   alertTitle: "This is not an alert",
   alertText:
-    "The page shows rain that was measured. The official alert is the criticality bulletin of the Civil Protection Department, and the civil protection of your Region.",
+    "The layers show rain that was measured; Play shows rain that is forecast, and says so on every frame. The official alert is the criticality bulletin of the Civil Protection Department, and the civil protection of your Region.",
   alertLink: "The official alerts",
   howTitle: "How the numbers are made",
   howText:
-    "Every number is computed from the radar frames by open code that anyone can check. No language model writes them. The rain of the next two hours is an automatic forecast: the last radar frame, moved along its own motion.",
+    "Every number is computed by open code that anyone can check. No language model writes them. The rain of the next two hours is an automatic forecast: the last radar frame, moved along its own motion. From two to 24 hours it is the national weather model ICON-2I, hour by hour: a forecast, not a measure.",
   code: "Source code (Apache-2.0)",
   docs: "Documentation",
 };
@@ -314,14 +314,14 @@ const it: Words = {
   stormNear: (km, wind, peak) => `a ${km} km verso ${wind}, ${peak} mm/h al picco`,
   dataTitle: "I dati",
   dataText:
-    "Radar e pluviometri del Dipartimento della Protezione Civile: dati aperti, CC BY-SA 4.0. Le zone di allerta e i loro livelli vengono dal suo bollettino di criticità, CC BY 4.0.",
+    "Radar e pluviometri del Dipartimento della Protezione Civile: dati aperti, CC BY-SA 4.0. Le zone di allerta e i loro livelli vengono dal suo bollettino di criticità, CC BY 4.0. La previsione oltre le due ore è il modello meteorologico ICON-2I dell'Agenzia ItaliaMeteo, CC BY 4.0.",
   alertTitle: "Non è un'allerta",
   alertText:
-    "La pagina mostra pioggia misurata. L'allerta ufficiale è il bollettino di criticità del Dipartimento della Protezione Civile, e la protezione civile della tua Regione.",
+    "Gli strati mostrano pioggia misurata; Play mostra pioggia prevista, e lo dice su ogni immagine. L'allerta ufficiale è il bollettino di criticità del Dipartimento della Protezione Civile, e la protezione civile della tua Regione.",
   alertLink: "Le allerte ufficiali",
   howTitle: "Come nascono i numeri",
   howText:
-    "Ogni numero è calcolato dalle immagini radar con codice aperto, che chiunque può controllare. Nessun modello linguistico li scrive. La pioggia delle prossime due ore è una previsione automatica: l'ultima immagine radar, spostata lungo il suo movimento.",
+    "Ogni numero è calcolato con codice aperto, che chiunque può controllare. Nessun modello linguistico li scrive. La pioggia delle prossime due ore è una previsione automatica: l'ultima immagine radar, spostata lungo il suo movimento. Da due a 24 ore è il modello meteorologico nazionale ICON-2I, ora per ora: una previsione, non una misura.",
   code: "Codice sorgente (Apache-2.0)",
   docs: "Documentazione",
 };

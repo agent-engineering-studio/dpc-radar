@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The rain map says what Play shows: the info cards ("The data", "This is
+  not an alert", "How the numbers are made") now name the weather model
+  ICON-2I of the Agenzia ItaliaMeteo past two hours, and tell the layers,
+  measured rain, from Play, forecast rain.
+- `icon2i>=0.1.1` in the `demo` group (its full README).
+
 ## [0.9.0] - 2026-12-03
 
 ### Added

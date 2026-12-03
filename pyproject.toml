@@ -95,7 +95,7 @@ docs = [
 ]
 # What the demo in demo/ needs on top of the extras.
 # The rain of the next 24 hours after the nowcast: the weather model ICON-2I.
-demo = ["icon2i>=0.1.0", "starlette>=0.40", "uvicorn>=0.30"]
+demo = ["icon2i>=0.1.1", "starlette>=0.40", "uvicorn>=0.30"]
 examples = [
     "ipykernel>=6.29",
     "matplotlib>=3.9",

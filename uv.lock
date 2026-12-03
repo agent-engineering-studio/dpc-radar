@@ -598,6 +598,7 @@ bench = [
     { name = "rasterio" },
 ]
 demo = [
+    { name = "icon2i" },
     { name = "starlette" },
     { name = "uvicorn" },
 ]
@@ -663,6 +664,7 @@ bench = [
     { name = "rasterio", specifier = ">=1.4" },
 ]
 demo = [
+    { name = "icon2i", specifier = ">=0.1.0" },
     { name = "starlette", specifier = ">=0.40" },
     { name = "uvicorn", specifier = ">=0.30" },
 ]
@@ -920,6 +922,21 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/cd/c4/0e5636363151a2a1795e0a77617168b9ca438e1748ec05fc9b5687f93d64/httpx2_jsfetch-1.0.tar.gz", hash = "sha256:70a0e3eabfef7cce5ad9c629f7d01ca05e418f586646f4ddf14782e4c1454c60", size = 6872, upload-time = "2026-08-07T00:13:07.492Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/9b/43/832f631d32e4f1211caa2ba368317739fe71f0b8530e4c9d15dc454bac2a/httpx2_jsfetch-1.0-py3-none-any.whl", hash = "sha256:cb916b707601e69a07721aabc8f3f6659be3a6893bc1ff5c6f9e02241df2da32", size = 6382, upload-time = "2026-08-07T00:13:06.567Z" },
+]
+
+[[package]]
+name = "icon2i"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "httpx" },
+    { name = "limen-common", extra = ["http"] },
+    { name = "numpy" },
+    { name = "rasterio" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/5b/a3/37a32364668067f94daa30b337a2ab545a6852a2d600ffd47733de754f5f/icon2i-0.1.0.tar.gz", hash = "sha256:9a8189980dc29366a5608b094074ace82dcd3ac0cdcde6553664e69fc359ed3b", size = 14905, upload-time = "2026-12-03T10:26:26.133Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3a/04/6a99c63c702a00fb17c19de0e9530fc30966ed2cd27ee4f20431fccc7f30/icon2i-0.1.0-py3-none-any.whl", hash = "sha256:47260a8c36578e00b167c465d9eefa3d1ab83d42394a59cb007d62c07d339b24", size = 16510, upload-time = "2026-12-03T10:26:24.693Z" },
 ]
 
 [[package]]

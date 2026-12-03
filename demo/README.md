@@ -17,7 +17,8 @@ map of the layer. The mouse wheel zooms the map.
 
 The model comes from [MeteoHub](https://meteohub.agenziaitaliameteo.it/nwp/ICON-2I_SURFACE_PRESSURE_LEVELS/)
 (open data, CC BY 4.0, no key): one file of about 80 MB a run, `TOT_PREC`,
-downloaded by `demo/icon2i.py` into `$DATA_ROOT/icon2i` and checked for a new
+downloaded by the library [icon2i](https://github.com/agent-engineering-studio/icon2i)
+into `$DATA_ROOT/icon2i` and checked for a new
 run every 30 minutes. The rain of an hour is the difference of two of its
 totals.
 

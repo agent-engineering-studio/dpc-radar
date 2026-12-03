@@ -6,30 +6,7 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-### Changed
-
-- `make ui` runs the rain map: it is a UI to use, not only a demo. `make demo`
-  stays as its old name.
-
-- The map opens on the whole of Italy when no place is given (it opened on
-  Gioia del Colle). A place given opens at zoom 9 instead of 11, so the
-  storms coming towards it are in the picture, and its name shows when the
-  mouse is over its marker instead of always covering the map.
-- The film at the bottom is the rain of the next 24 hours, from now, whatever
-  layer the map shows: the newest radar frame, the nowcast every ten minutes
-  up to two hours, then the weather model ICON-2I of the Agenzia ItaliaMeteo
-  hour by hour (open data, CC BY 4.0, from MeteoHub: `demo/icon2i.py`
-  downloads one `TOT_PREC` file a run into `$DATA_ROOT/icon2i`). Every time
-  carries its day, every frame its source. The buttons at the top, the rain
-  already fallen, wait for Pause while the film plays. API: `/api/film`,
-  `/api/forecast.png?lead=<minutes>`, `/api/model.png?t=<hour>`.
-
-### Fixed
-
-- The map zooms with the mouse wheel again: the new interface fills the
-  window, so the wheel no longer has a page to scroll.
-
-## [0.9.0] - 2026-12-02
+## [0.9.0] - 2026-12-03
 
 ### Added
 
@@ -45,7 +22,6 @@ All notable changes to this project are documented here. The format follows
 - `BiasMap.season` and `BiasMap.covers(time)`: the days the bias map was built
   on (9 June to 16 November 2026), and whether a time falls in that part of the
   year. A winter reading is outside the fit. ([#60])
-
 - `Reliability.common()`: the reliability at a point on the scale every Limen
   library shares, a `limen_common.Reliability` (not measured outside the
   mosaic; the known parts as reasons). ([#61])
@@ -57,6 +33,21 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- `make ui` runs the rain map: it is a UI to use, not only a demo. `make demo`
+  stays as its old name.
+- The map opens on the whole of Italy when no place is given (it opened on
+  Gioia del Colle). A place given opens at zoom 9 instead of 11, so the
+  storms coming towards it are in the picture, and its name shows when the
+  mouse is over its marker instead of always covering the map.
+- The film at the bottom is the rain of the next 24 hours, from now, whatever
+  layer the map shows: the newest radar frame, the nowcast every ten minutes
+  up to two hours, then the weather model ICON-2I of the Agenzia ItaliaMeteo
+  hour by hour (open data, CC BY 4.0, from MeteoHub, read with the new
+  library [icon2i](https://github.com/agent-engineering-studio/icon2i), in the
+  `demo` group: one `TOT_PREC` file a run in `$DATA_ROOT/icon2i`). Every time
+  carries its day, every frame its source. The buttons at the top, the rain
+  already fallen, wait for Pause while the film plays. API: `/api/film`,
+  `/api/forecast.png?lead=<minutes>`, `/api/model.png?t=<hour>`.
 - The library now depends on [limen-common](https://github.com/agent-engineering-studio/limen-common)
   (`limen-common[http]>=0.1.1`), the building blocks shared by the Limen libraries. ([#61])
 - `RadarClient` retries with `limen_common.http.send`: the same statuses as
@@ -68,7 +59,6 @@ All notable changes to this project are documented here. The format follows
 - `default_directory()` follows `limen_common.data_dir` for the variables;
   without any, it is still `$XDG_CACHE_HOME/dpc-radar` or `~/.cache/dpc-radar`
   (not `./data/dpc-radar`), so a folder already filled keeps being read.
-
 - The demo has a new interface: a dark page where the map fills the window and
   the rain is the brightest thing on it. The layers and their switches float
   over the map, the legend stands on its left, and the film is a bar at the
@@ -77,6 +67,11 @@ All notable changes to this project are documented here. The format follows
   rare sums marked and a ring for how far the radar can be trusted. The
   OpenStreetMap tiles are turned dark by the page; tiles given with
   `DPC_RADAR_TILES` are shown as they are.
+
+### Fixed
+
+- The map zooms with the mouse wheel again: the new interface fills the
+  window, so the wheel no longer has a page to scroll.
 
 ### Removed
 

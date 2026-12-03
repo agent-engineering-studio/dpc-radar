@@ -38,7 +38,7 @@ import httpx
 import numpy as np
 from affine import Affine
 from icon2i import CREDIT as MODEL_CREDIT
-from icon2i import Icon2i, hour_of_rain, run_of
+from icon2i import Icon2iError, MeteoHub, Run
 from rasterio.features import geometry_mask, shapes
 from rasterio.io import MemoryFile
 from rasterio.warp import Resampling, reproject, transform_geom
@@ -161,7 +161,7 @@ class Radar:
         self._frames: OrderedDict[tuple[str, datetime], RainGrid] = OrderedDict()
         self._pictures: OrderedDict[tuple[str, datetime], bytes] = OrderedDict()
         self._forecasts: OrderedDict[tuple[datetime, timedelta], bytes] = OrderedDict()
-        self.model = Icon2i(httpx.AsyncClient(follow_redirects=True))
+        self.model = MeteoHub()
 
     async def last(self, name: str) -> LastProduct:
         last = await self.cache.get(f"last {name}", lambda: self.client.last_product(name), ttl=30)
@@ -293,13 +293,14 @@ class Radar:
 
         return await self.cache.get(f"forecast {step.issued.isoformat()} {lead}", draw, ttl=0)
 
-    async def model_file(self) -> Any:
-        """The newest run of ICON-2I on disk (a path), or ``None``; MeteoHub asked every 30 min."""
+    async def model_run(self) -> Run | None:
+        """The newest run of ICON-2I on disk (icon2i), or ``None``; MeteoHub asked every 30 min."""
 
-        async def find() -> Any:
+        async def find() -> Run | str:
             try:
-                return await self.model.newest()
-            except (httpx.HTTPError, OSError) as exc:
+                found = await self.model.newest()
+                return "no run" if found is None else await asyncio.to_thread(Run, found)
+            except (httpx.HTTPError, OSError, Icon2iError) as exc:
                 return f"the model is not reachable right now ({exc})"
 
         found = await self.cache.get("model", find, ttl=MODEL_CHECK_S)
@@ -307,17 +308,17 @@ class Radar:
 
     async def model_picture(self, time: datetime) -> bytes | None:
         """The rain of the hour that ends at ``time``, from the newest run, as a picture."""
-        file = await self.model_file()
-        if file is None:
+        run = await self.model_run()
+        if run is None:
             return None
 
         async def draw() -> bytes | None:
-            hour = await asyncio.to_thread(hour_of_rain, file, time)
+            hour = await asyncio.to_thread(run.rain, time)
             if hour is None:
                 return None
             return await asyncio.to_thread(paint, hour.data, hour.transform, hour.crs, MM_H)
 
-        return await self.cache.get(f"model {file.name} {time.isoformat()}", draw, ttl=0)
+        return await self.cache.get(f"model {run.path.name} {time.isoformat()}", draw, ttl=0)
 
     async def bulletin(self) -> bulletins.Bulletin:
         """The newest bulletin; GitHub allows 60 unsigned calls an hour, so it is kept."""
@@ -547,17 +548,15 @@ async def film(radar: Radar, request: Request) -> dict[str, Any]:
                 }
             )
     model = None
-    file = await radar.model_file()
-    if file is not None:
-        run = run_of(file)
-        last = run + timedelta(hours=72)
+    run = await radar.model_run()
+    if run is not None:
         hour = (now + FILM_AHEAD).replace(minute=0, second=0, microsecond=0) + HOUR
-        while hour <= min(now + FILM_END, last):
+        while hour <= min(now + FILM_END, run.last):
             frames.append(
                 {"time": stamp(hour), "image": f"/api/model.png?t={stamp(hour)}", "source": "model"}
             )
             hour += HOUR
-        model = {"name": "ICON-2I", "run": stamp(run), "credit": MODEL_CREDIT}
+        model = {"name": "ICON-2I", "run": stamp(run.start), "credit": MODEL_CREDIT}
     for one in frames:
         one["forecast"] = one["source"] != "radar"
     return {
@@ -567,7 +566,8 @@ async def film(radar: Radar, request: Request) -> dict[str, Any]:
         "frames": frames,
         "model": model,
         "legend": [{"from": s_, "colour": c} for s_, c in zip(MM_H, COLOURS, strict=True)],
-        "python": "nowcast(frames) · dpc_radar; then ICON-2I (demo/icon2i.py)",
+        "python": "dpc_radar.nowcast(frames); then icon2i.Run(await MeteoHub().newest())"
+        ".rain(hour)",
     }
 
 
@@ -885,14 +885,14 @@ async def lifespan(app: Starlette) -> AsyncIterator[None]:
     # Read ahead what the first click would wait for.
     ready = asyncio.create_task(_part(radar.ahead()))
     # The model is 80 MB a run: fetched once at the start, then kept on disk.
-    model = asyncio.create_task(radar.model_file())
+    model = asyncio.create_task(radar.model_run())
     try:
         yield
     finally:
         ready.cancel()
         model.cancel()
         await radar.client.aclose()
-        await radar.model.client.aclose()
+        await radar.model.aclose()
 
 
 app = Starlette(

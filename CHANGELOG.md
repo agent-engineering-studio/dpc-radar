@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The rain map needs `icon2i` 0.2.0 (`demo` extra): the run of ICON-2I it
+  shows is checked before it is kept (the run, the accumulation since the
+  start, all 73 hours, with a manifest and its hash), and a run still being
+  written is skipped for the one before. No change to the library.
+
 ## [0.9.1] - 2026-12-05
 
 ### Changed

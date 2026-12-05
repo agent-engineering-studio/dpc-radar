@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-05
+
 ### Changed
 
 - The rain map says what Play shows: the info cards ("The data", "This is
@@ -13,6 +15,7 @@ All notable changes to this project are documented here. The format follows
   ICON-2I of the Agenzia ItaliaMeteo past two hours, and tell the layers,
   measured rain, from Play, forecast rain.
 - `icon2i>=0.1.1` in the `demo` group (its full README).
+- Development dependencies updated (the `python` group, 7 packages).
 
 ## [0.9.0] - 2026-12-03
 
